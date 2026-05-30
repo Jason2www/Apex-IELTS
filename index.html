@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex IELTS: Premium Interactive Learning & Revision Hub</title>
+  <meta name="description" content="Apex雅思智学备考中心 - 包含深度词汇卡片、听读写说全套模拟考试、高级语法微精练及智能数据复习系统。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- ==========================================================================
+         1. FIXED NAVIGATION SIDEBAR
+         ========================================================================== -->
+    <aside class="app-sidebar">
+      <div class="sidebar-logo">
+        <!-- Shield and Crest SVG -->
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <h1>Apex IELTS</h1>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>仪表盘 Dashboard</span>
+        </div>
+        <div class="nav-item" data-view="vocabulary">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3.5A2.5 2.5 0 0 1 6.5 1M20 1v21"/></svg>
+          <span>词汇卡片 Vocab Deck</span>
+        </div>
+        <div class="nav-item" data-view="practice">
+          <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 6v6l4 2"/></svg>
+          <span>模拟考试 Mock Exam</span>
+        </div>
+        <div class="nav-item" data-view="grammar">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6A8 8 0 1 0 21 12h-2.1a6 6 0 1 1-3.6-3.6L17 10.1a1 1 0 0 0 1.4 0l2.9-2.9a1 1 0 0 0 0-1.4l-2.9-2.9a1 1 0 0 0-1.4 0z"/></svg>
+          <span>高分句式 Grammar</span>
+        </div>
+      </nav>
+      
+      <div class="sidebar-profile">
+        <div class="profile-avatar">U</div>
+        <div class="profile-info">
+          <h3>备考学者</h3>
+          <p>IELTS Candidate</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         2. MAIN WORKSPACE CONTAINER
+         ========================================================================== -->
+    <main class="app-main">
+      
+      <!-- Global Top Header -->
+      <header class="app-header">
+        <div class="header-welcome">
+          <h2 id="welcome-title">你好，学者！</h2>
+          <p id="welcome-msg">今天又是攻克雅思的高能一天，准备好突破你的目标了吗？</p>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Daily study streak badge -->
+          <div class="streak-counter" id="streak-counter-btn" title="您的连续打卡学习天数！">
+            <!-- Flame SVG icon -->
+            <svg viewBox="0 0 24 24">
+              <path d="M17.66 11.57c-.77-1.39-2.03-2.42-3.25-3.41-1.32-1.07-2.01-2.44-2.23-3.96-.06-.43-.46-.72-.89-.66-.37.05-.66.32-.72.69-.35 2.12-.13 4.29 1.41 6.01.19.21.14.54-.09.7-.22.15-.52.12-.7-.09-1.2-1.41-1.63-3.45-1.12-5.19.1-.34-.1-.69-.45-.78-.31-.08-.63.07-.75.37C7.38 8.43 6.84 10.9 7.73 13.3c.09.24-.03.51-.27.6-.23.08-.49-.03-.58-.26-.81-2.18-.46-4.58.94-6.43.2-.26-.01-.63-.32-.67-.28-.03-.53.13-.62.39-1.97 5.29-.26 11.36 4.39 14.77 4.7 3.44 11.34 2.29 14.61-2.54 3.12-4.63 1.57-11.08-3.34-13.63-.33-.17-.74-.02-.88.31-.11.27.01.58.27.71 4.26 2.19 5.6 7.6 2.92 11.51-2.73 3.99-8.21 4.96-12.09 2.13-3.78-2.76-4.99-7.85-2.88-12.06.18-.36.03-.8-.32-.97-.33-.16-.74-.01-.89.31z"/>
+            </svg>
+            <span id="streak-count-text">0 天</span>
+          </div>
+          
+          <!-- Dark/Light mode toggle button -->
+          <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode">
+            <!-- Sun SVG -->
+            <svg id="theme-sun-icon" viewBox="0 0 24 24">
+              <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.38.39-1.02 0-1.41zm-12.37 12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.38.39-1.02 0-1.41z"/>
+            </svg>
+            <!-- Moon SVG -->
+            <svg id="theme-moon-icon" viewBox="0 0 24 24" style="display:none;">
+              <path d="M12.3 22c5.3 0 9.7-4.3 9.7-9.7 0-1.9-.6-3.8-1.7-5.3-.4-.5-1.1-.3-1.2.3-.6 4.3-4.3 7.6-8.7 7.6-2 0-3.9-.7-5.5-2-.5-.4-1.2 0-1.1.7.9 4.8 5.1 8.4 9.5 8.4z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==========================================================================
+           2A. DASHBOARD VIEW PANE
+           ========================================================================== -->
+      <section class="view-pane active" id="dashboard-view">
+        <div class="glass-panel welcome-card">
+          <div class="welcome-text">
+            <h1 class="text-gradient">Apex 雅思智学备考中心</h1>
+            <p>基于 Leitner 智能遗忘算法、分屏读写真题模考与口语波形视听分析，打造一站式备战雅思的沉浸式极客殿堂。</p>
+            <button class="btn-primary" commandfor="report-card-dialog" command="show-modal">
+              <svg style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5;" viewBox="0 0 24 24">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>查看备考总成绩单 Overall Scorecard</span>
+            </button>
+          </div>
+          
+          <div class="welcome-illus">
+            <!-- Graduation cap SVG animation -->
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L1 7l11 5 9-4.09V14a1 1 0 002 0V7.5L12 2z"/>
+              <path d="M4.18 10.42V15a8 8 0 0015.64 0v-4.58L12 14l-7.82-3.58z"/>
+            </svg>
+          </div>
+        </div>
+        
+        <!-- Dashboard Sub-Grid Layout -->
+        <div class="dashboard-grid">
+          
+          <!-- Column 1: Overall Band Progress Circular Chart -->
+          <div class="glass-panel" style="padding: 30px; display: flex; flex-direction: column; gap: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+              <h3 font-family="var(--font-display)" style="font-size: 1.25rem; font-weight: 700;">📈 我的估计雅思带宽 Estimated Bands</h3>
+              <div style="font-size: 0.85rem; font-weight: 600; background: var(--accent-primary-glow); padding: 4px 12px; border-radius: 12px; border: 1px solid var(--accent-primary);">
+                目标 Target: <span id="target-band-text" style="font-weight: 800;">7.5</span>
+                <span id="edit-target-btn" style="cursor: pointer; margin-left: 6px; font-weight: 400; color: var(--accent-secondary);" title="点击修改目标分">✏️</span>
+              </div>
+            </div>
+            
+            <div class="stats-container">
+              <!-- Listening Card -->
+              <div class="glass-card band-card listening-card">
+                <div class="band-chart-circle">
+                  <svg>
+                    <circle class="circle-bg" cx="40" cy="40" r="36" />
+                    <circle class="circle-val" id="l-circle-val" cx="40" cy="40" r="36" />
+                  </svg>
+                  <span class="band-chart-val" id="l-band-text">6.0</span>
+                </div>
+                <div class="band-label">
+                  <h4>听力 Listening</h4>
+                  <p>机考听写</p>
+                </div>
+              </div>
+              
+              <!-- Reading Card -->
+              <div class="glass-card band-card reading-card">
+                <div class="band-chart-circle">
+                  <svg>
+                    <circle class="circle-bg" cx="40" cy="40" r="36" />
+                    <circle class="circle-val" id="r-circle-val" cx="40" cy="40" r="36" />
+                  </svg>
+                  <span class="band-chart-val" id="r-band-text">5.5</span>
+                </div>
+                <div class="band-label">
+                  <h4>阅读 Reading</h4>
+                  <p>分屏匹配</p>
+                </div>
+              </div>
+              
+              <!-- Writing Card -->
+              <div class="glass-card band-card writing-card">
+                <div class="band-chart-circle">
+                  <svg>
+                    <circle class="circle-bg" cx="40" cy="40" r="36" />
+                    <circle class="circle-val" id="w-circle-val" cx="40" cy="40" r="36" />
+                  </svg>
+                  <span class="band-chart-val" id="w-band-text">6.0</span>
+                </div>
+                <div class="band-label">
+                  <h4>写作 Writing</h4>
+                  <p>真文比对</p>
+                </div>
+              </div>
+              
+              <!-- Speaking Card -->
+              <div class="glass-card band-card speaking-card">
+                <div class="band-chart-circle">
+                  <svg>
+                    <circle class="circle-bg" cx="40" cy="40" r="36" />
+                    <circle class="circle-val" id="s-circle-val" cx="40" cy="40" r="36" />
+                  </svg>
+                  <span class="band-chart-val" id="s-band-text">5.0</span>
+                </div>
+                <div class="band-label">
+                  <h4>口语 Speaking</h4>
+                  <p>波形诊断</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Column 2: Study Calendar & streaks -->
+          <div class="vocab-sidebar">
+            <div class="glass-panel calendar-card">
+              <div class="calendar-header">
+                <h3 id="calendar-month-title">2026年 五月 May</h3>
+                <span style="font-size: 0.75rem; color: var(--accent-success); font-weight: 600;">点击日期打卡</span>
+              </div>
+              <div class="calendar-grid" id="calendar-days-grid">
+                <!-- Javascript will inject grid dynamically -->
+              </div>
+            </div>
+            
+            <!-- Quick Revision Widget -->
+            <div class="glass-panel revision-widget">
+              <div class="widget-header">
+                <h3>💡 错词遗忘闪记提醒</h3>
+                <span class="badge badge-edu" id="widget-start-revision-btn" style="cursor:pointer;" title="点击前往词汇库">前往 review</span>
+              </div>
+              <div class="widget-list" id="quick-revision-list">
+                <!-- Javascript inject alert items -->
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           2B. VOCABULARY MEMORY FLASHCARDS PANE
+           ========================================================================== -->
+      <section class="view-pane" id="vocabulary-view">
+        <div class="vocab-workspace">
+          
+          <!-- Left side categories selection -->
+          <div class="vocab-sidebar">
+            <div class="glass-panel" style="padding: 20px; display: flex; flex-direction: column; gap: 15px;">
+              <h3 font-family="var(--font-display)" style="font-size: 1.05rem; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">📑 雅思学术分类</h3>
+              <div style="display: flex; flex-direction: column; gap: 8px;" id="vocab-category-list">
+                <!-- Dynamic categories inject -->
+              </div>
+            </div>
+            
+            <!-- Leitner Box distribution stats -->
+            <div class="glass-panel vocab-analytics-card">
+              <h3 font-family="var(--font-display)" style="font-size: 1.05rem; font-weight: 700; margin-bottom: 15px;">📊 记忆盒分布 Leitner Boxes</h3>
+              <div class="chart-svg-container" id="stats-svg-container">
+                <!-- Dynamic SVG bars inject -->
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 12px; color: var(--text-secondary);">
+                <div>Box 1: <strong id="stats-box-1-count" style="color:var(--accent-primary)">0</strong></div>
+                <div>Box 2: <strong id="stats-box-2-count" style="color:var(--accent-warning)">0</strong></div>
+                <div>Box 3: <strong id="stats-box-3-count" style="color:var(--accent-success)">0</strong></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right side flashcards player -->
+          <div class="vocab-deck-area">
+            <div class="flashcard-wrapper" id="flashcard-wrapper">
+              <div class="flashcard" id="flashcard-node">
+                
+                <!-- Front Face Card -->
+                <div class="card-face card-face-front">
+                  <span class="badge card-category-badge badge-edu" id="card-front-category">Category</span>
+                  <span class="card-band-badge" id="card-front-band">Band 8</span>
+                  <h2 class="card-word" id="card-front-word">Word</h2>
+                  <p class="card-phonetic" id="card-front-phonetic">/phonetic/</p>
+                  <span class="card-hint">💡 点击卡片翻面 Click to flip</span>
+                </div>
+                
+                <!-- Back Face Card -->
+                <div class="card-face card-face-back">
+                  <div class="card-back-header">
+                    <div class="card-back-title">
+                      <h3 id="card-back-word">Word</h3>
+                      <span id="card-back-pos">pos</span>
+                    </div>
+                    <!-- Audio Speak Button -->
+                    <button class="tts-btn" id="card-tts-btn" title="听力发音 Text-to-speech">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                      </svg>
+                    </button>
+                  </div>
+                  
+                  <div class="card-meanings">
+                    <div class="meaning-block" id="card-back-meaning">
+                      <p><strong>Def:</strong> Definition text.</p>
+                    </div>
+                    <div class="meaning-block" id="card-back-translation">
+                      <p><strong>释义:</strong> 中文翻译内容。</p>
+                    </div>
+                    <div class="example-block" id="card-back-example">
+                      <p>"This is an example sentence demonstrating high-band vocabulary usage."</p>
+                    </div>
+                  </div>
+                  
+                  <div class="synonyms-block" id="card-back-synonyms">
+                    <h4>同义替换:</h4>
+                    <!-- Synonym tags will inject -->
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+            
+            <!-- Leitner Sorting Control Actions -->
+            <div class="flashcard-actions">
+              <button class="action-btn action-btn-wrong" id="vocab-box-1-btn" title="放入记忆盒 Box 1">
+                ❌ 记错了/新词 (Box 1)
+              </button>
+              <button class="action-btn action-btn-review" id="vocab-box-2-btn" title="放入记忆盒 Box 2">
+                ⏳ 模糊/复习中 (Box 2)
+              </button>
+              <button class="action-btn action-btn-right" id="vocab-box-3-btn" title="放入记忆盒 Box 3">
+                ✅ 已掌握 (Box 3)
+              </button>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           2C. MOCK EXAM PRACTICE SUITE PANE
+           ========================================================================== -->
+      <section class="view-pane" id="practice-view">
+        
+        <!-- 1. General Practice Hub Cards selection -->
+        <div class="practice-hub-grid" id="practice-hub-view-pane">
+          
+          <!-- Card: Listening -->
+          <div class="glass-panel practice-module-card listening-hub-card">
+            <div class="practice-module-header">
+              <div class="practice-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 18c-3.31 0-6-2.69-6-6V7c0-3.31 2.69-6 6-6s6 2.69 6 6v5c0 3.31-2.69 6-6 6z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4m-4 0h8"/></svg>
+              </div>
+              <div class="practice-module-info">
+                <h3>听力专项模考 Listening</h3>
+                <p>听写学术电网基建改造讲座。支持音轨进度与展开背景原文，包含单项填空与多选题自测。</p>
+              </div>
+            </div>
+            <button class="btn-primary" id="start-listening-btn" style="align-self: flex-start;">开始听力测试 Start Test</button>
+          </div>
+          
+          <!-- Card: Reading -->
+          <div class="glass-panel practice-module-card reading-hub-card">
+            <div class="practice-module-header">
+              <div class="practice-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9M3 20h9M12 4V20M3 4h18M3 8h18M3 12h18M3 16h18"/></svg>
+              </div>
+              <div class="practice-module-info">
+                <h3>阅读分屏模考 Reading</h3>
+                <p>精选学术农业数字革命长文。左侧原文支持划词高亮记忆；右侧包含 headings、TFNG 与句子填空题组。</p>
+              </div>
+            </div>
+            <button class="btn-primary" id="start-reading-btn" style="align-self: flex-start;">开始阅读测试 Start Test</button>
+          </div>
+          
+          <!-- Card: Writing -->
+          <div class="glass-panel practice-module-card writing-hub-card">
+            <div class="practice-module-header">
+              <div class="practice-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <div class="practice-module-info">
+                <h3>写作 Essay 空间 Writing</h3>
+                <p>雅思 Task 2 核心真题演练。带实时字数计数器；解锁 Band 9 满分范文，支持悬浮划定批注与结构模板参考。</p>
+              </div>
+            </div>
+            <button class="btn-primary" id="start-writing-btn" style="align-self: flex-start;">开始写作挑战 Start Test</button>
+          </div>
+          
+          <!-- Card: Speaking -->
+          <div class="glass-panel practice-module-card speaking-hub-card">
+            <div class="practice-module-header">
+              <div class="practice-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg>
+              </div>
+              <div class="practice-module-info">
+                <h3>口语视听沙盒 Speaking</h3>
+                <p>Part 2 独白话题卡片。提供 60 秒备考及 2 分钟录音倒计时，配合 Canvas 音频波形跳动反馈，智能输出得分评估。</p>
+              </div>
+            </div>
+            <button class="btn-primary" id="start-speaking-btn" style="align-self: flex-start;">进入口语沙盒 Start Sandbox</button>
+          </div>
+          
+        </div>
+        
+        <!-- 2. Active practice mock workspace container (hidden by default) -->
+        <div class="glass-panel exam-workspace" id="exam-active-workspace" style="display:none;">
+          <div class="exam-nav-bar" style="border-bottom:1px solid var(--border-color)">
+            <div class="exam-title">
+              <h3 id="exam-workspace-title">IELTS Academic Mock Exam</h3>
+            </div>
+            
+            <div style="display:flex; align-items:center; gap:20px;">
+              <div class="exam-timer" id="exam-countdown-timer">00:00</div>
+              <button class="btn-primary" id="submit-exam-btn" style="padding:8px 16px; border-radius:8px; font-size:0.85rem; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.2);">
+                <span>提交测试 Submit</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Active Practice Workspace Panels -->
+          
+          <!-- A. Listening panel -->
+          <div class="exam-pane" id="listening-exam-pane">
+            <div class="listening-workspace">
+              <!-- Audio Player simulator card -->
+              <div class="glass-card listening-player-card">
+                <div class="audio-controls">
+                  <button class="audio-play-btn" id="listening-play-trigger" title="播放/暂停机考听力音轨">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="audio-progress-container">
+                    <div class="audio-time-row">
+                      <span>听力模拟音轨 Section 1-2</span>
+                      <span id="listening-time-text">0:00 / 2:30</span>
+                    </div>
+                    <div class="audio-progress-bar" id="listening-progress-bar">
+                      <div class="audio-progress-fill" id="listening-progress-fill"></div>
+                    </div>
+                  </div>
+                </div>
+                <button class="listening-transcript-toggle" id="listening-transcript-btn">展开原文 View Transcript</button>
+              </div>
+              
+              <div class="listening-transcript-box" id="listening-transcript-box">
+                <!-- Script texts will inject -->
+              </div>
+              
+              <div id="listening-questions-container" style="display:flex; flex-direction:column; gap:30px; margin-top:10px;">
+                <!-- Section questions will inject -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- B. Reading panel (split-screen) -->
+          <div class="exam-pane" id="reading-exam-pane">
+            <div class="reading-split-layout">
+              <!-- Left Passage -->
+              <div class="reading-passage-pane" id="reading-passage-view-box">
+                <!-- Academic passages will inject -->
+              </div>
+              
+              <!-- Right Questions Form -->
+              <div class="reading-questions-pane" id="reading-questions-container">
+                <!-- Questions will inject -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- C. Writing panel -->
+          <div class="exam-pane" id="writing-exam-pane">
+            <div class="writing-split-layout">
+              <!-- Left editor -->
+              <div class="writing-editor-pane">
+                <div class="glass-card" style="padding:16px;">
+                  <h4 id="writing-prompt-title" style="font-family:var(--font-display); font-size:1.05rem; font-weight:700; margin-bottom:6px; color:var(--accent-primary)">Writing Topic</h4>
+                  <p id="writing-prompt-body" style="font-size:0.85rem; line-height:1.5; color:var(--text-secondary)"></p>
+                </div>
+                
+                <textarea id="writing-essay-textarea" class="editor-textarea" placeholder="在此处开始打字输入您的论文... (建议写作字数至少 250 字)"></textarea>
+                
+                <div class="editor-footer">
+                  <div class="editor-word-count">
+                    已输入 Word Count: <span id="writing-word-count-val">0</span> / 250
+                  </div>
+                  <span style="font-size:0.75rem; color:var(--text-muted)">📝 快捷键：Ctrl+Enter 提交</span>
+                </div>
+              </div>
+              
+              <!-- Right structural advice & comparison -->
+              <div class="writing-help-pane">
+                <!-- Structural sidebar tips -->
+                <div class="glass-card" style="padding:20px; display:flex; flex-direction:column; gap:12px;">
+                  <h4 font-family="var(--font-display)" style="font-size:0.95rem; font-weight:700; border-bottom:1px solid var(--border-color); padding-bottom:6px;">📊 Task 2 论文逻辑框架 advice</h4>
+                  <div style="display:flex; flex-direction:column; gap:8px;" id="writing-structural-advice-list">
+                    <!-- Advice inject -->
+                  </div>
+                </div>
+                
+                <!-- Side-by-side Band 9 contrast panel (reveals on submit) -->
+                <div class="model-essay-comparison" id="writing-model-comparison-box">
+                  <h4 font-family="var(--font-display)" style="font-size:0.95rem; font-weight:700; color:var(--accent-success); border-bottom:1px solid var(--border-color); padding-bottom:6px; margin-bottom:12px;">👑 满分官方范文比对 (Band 9 Model Essay)</h4>
+                  <div class="model-essay-text" id="writing-model-essay-text">
+                    <!-- currated essay annotated will inject -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- D. Speaking panel -->
+          <div class="exam-pane" id="speaking-exam-pane">
+            <div class="speaking-workspace">
+              <div class="glass-card cue-card-box">
+                <h4 id="speaking-cue-card-title" style="font-family:var(--font-display); font-size:1.1rem; font-weight:700; color:var(--accent-warning)">speaking part 2 cue card</h4>
+                <p class="speaking-cue-card-text" id="speaking-cue-card-body"></p>
+              </div>
+              
+              <div class="speaking-controls">
+                <div class="speaking-status-text" id="speaking-status-display">准备就绪。点击下方录音图标，开始 1 分钟备考（Planning）。</div>
+                
+                <!-- Pulsing Visualizer canvas -->
+                <div class="visualizer-container">
+                  <canvas id="speaking-visualizer-canvas" class="visualizer-canvas"></canvas>
+                </div>
+                
+                <!-- Visual trigger button -->
+                <div class="record-btn-wrapper">
+                  <div class="record-pulse-ring" id="speaking-record-ring"></div>
+                  <button class="record-btn" id="speaking-record-trigger" title="点击开始模考录音">
+                    <!-- Microphone SVG -->
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.42 2.72 6.2 6 6.6V21h2v-3.4c3.28-.4 6-3.18 6-6.6h-1.7z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           2D. GRAMMAR REVISION WORKSHEETS PANE
+           ========================================================================== -->
+      <section class="view-pane" id="grammar-view">
+        <div class="grammar-grid">
+          
+          <!-- Left side guided syllabus lists -->
+          <div class="grammar-cards-pane" id="grammar-guides-list">
+            <!-- JavaScript will inject cards dynamically -->
+          </div>
+          
+          <!-- Right side mini quiz challenges -->
+          <div class="vocab-deck-area">
+            <div class="glass-panel grammar-quiz-pane" id="grammar-quiz-card" style="width:100%;">
+              <h3 class="quiz-title text-gradient" id="quiz-topic-title">🎯 句式精练挑战</h3>
+              
+              <div class="quiz-question-box" id="quiz-question-text" style="margin-top:15px;">
+                <!-- Questions texts will inject -->
+              </div>
+              
+              <div class="quiz-options-list" id="quiz-options-list">
+                <!-- A, B, C option buttons will inject -->
+              </div>
+              
+              <div class="quiz-feedback-overlay" id="quiz-feedback-box">
+                <!-- feedback answers will inject -->
+              </div>
+              
+              <button class="btn-primary" id="quiz-next-question-btn" style="margin-top: 15px; display:none;">下一题 Next Question</button>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       3. NATIVE REPORT CARD MODAL DIALOG
+       ========================================================================== -->
+  <!-- MANDATORY: closedby="any" to allow click outside backdrop light-dismiss natively -->
+  <dialog id="report-card-dialog" closedby="any" aria-labelledby="report-dialog-title">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="report-dialog-title">📊 雅思模考评估成绩单</h3>
+        <button class="dialog-close-btn" commandfor="report-card-dialog" command="close" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      
+      <!-- General estimated summary grid -->
+      <div class="report-card-grid" id="report-stat-grid">
+        <!-- estimated bands inject -->
+      </div>
+      
+      <!-- Detailed answers explanation accordions -->
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+        <h4 font-family="var(--font-display)" style="font-size:0.95rem; font-weight:700; border-bottom:1px solid var(--border-color); padding-bottom:6px;">📈 错题诊断与权威解析 Details</h4>
+        <div class="report-details-list" id="report-details-list">
+          <!-- detailed key diagnostics inject -->
+        </div>
+      </div>
+      
+      <!-- Close submission -->
+      <button class="btn-primary" commandfor="report-card-dialog" command="close" style="margin-top:15px; width:100%; justify-content:center;">
+        <span>我知道了, 重新复习 Got it!</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ==========================================================================
+       4. MODERN TOP-LAYER POLYFILLS & APP LOADER
+       ========================================================================== -->
+  <!-- Check and load native Popover and Invoker API Fallback Polyfills dynamically -->
+  <script type="module">
+    // Check for native Invoker Commands (commandfor) support on HTMLButtonElement prototype
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      try {
+        await import('https://cdn.jsdelivr.net/npm/invokers-polyfill@1.7.2/dist/index.min.js');
+        console.log('Invoker Commands Polyfill loaded successfully.');
+      } catch (err) {
+        console.error('Error loading Invoker fallback:', err);
+      }
+    }
+  </script>
+
+  <!-- Core bootstrapper loading app module -->
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
