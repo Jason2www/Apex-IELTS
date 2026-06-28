@@ -113,8 +113,45 @@
           </p>
         </div>
         
+      <!-- Level Selector Pre-screen -->
+      <div id="placement-level-selector-box" class="glass-panel" style="padding:32px; max-width:750px; margin:0 auto;">
+        <h2 style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; margin-bottom:8px;">您是雅思新手，还是有一定基础？</h2>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:24px; line-height:1.5;">请先选择您目前大致的英语水平，或者参加我们的诊断测试以精确定位。这将帮助我们为您匹配最合适的词库和学习目标。</p>
+        
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:14px; margin-bottom:24px;">
+          <button class="placement-level-btn glass-card" data-band="4.5" data-level="foundation" style="padding:18px 12px; text-align:center; cursor:pointer; border:2px solid var(--border-color); border-radius:16px; transition:all 0.2s;">
+            <div style="font-size:1.6rem; margin-bottom:8px;">🌱</div>
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">英语初学</div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Band 4 - 5<br>刚开始学英语</div>
+          </button>
+          <button class="placement-level-btn glass-card" data-band="5.5" data-level="foundation" style="padding:18px 12px; text-align:center; cursor:pointer; border:2px solid var(--border-color); border-radius:16px; transition:all 0.2s;">
+            <div style="font-size:1.6rem; margin-bottom:8px;">📘</div>
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">有一定基础</div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Band 5 - 6<br>高中/大学英语水平</div>
+          </button>
+          <button class="placement-level-btn glass-card" data-band="6.5" data-level="advanced" style="padding:18px 12px; text-align:center; cursor:pointer; border:2px solid var(--border-color); border-radius:16px; transition:all 0.2s;">
+            <div style="font-size:1.6rem; margin-bottom:8px;">🚀</div>
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">中等偏上</div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Band 6 - 7<br>四六级/雅思5.5+经历</div>
+          </button>
+          <button class="placement-level-btn glass-card" data-band="7.5" data-level="highscore" style="padding:18px 12px; text-align:center; cursor:pointer; border:2px solid var(--border-color); border-radius:16px; transition:all 0.2s;">
+            <div style="font-size:1.6rem; margin-bottom:8px;">🏆</div>
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">备考冲高分</div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Band 7+<br>目标7.5以上</div>
+          </button>
+        </div>
+        
+        <div style="border-top:1px solid var(--border-color); padding-top:20px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <p style="font-size:0.85rem; color:var(--text-secondary); text-align:center;">想要更精确的诊断？参加我们的严谨学术评测（约需 8-10 分钟）：</p>
+          <button class="btn-primary" id="placement-take-test-btn" style="gap:8px;">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.5;"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>参加正式诊断测评 Take the Assessment</span>
+          </button>
+        </div>
+      </div>
+
         <!-- Onboarding active workspace -->
-        <div class="glass-panel" id="placement-workspace-box" style="padding:30px; max-width:750px; margin:0 auto;">
+        <div class="glass-panel" id="placement-workspace-box" style="display:none; padding:30px; max-width:750px; margin:0 auto;">
           <div id="placement-step-indicator" style="font-weight:700; font-size:0.9rem; color:var(--accent-secondary); margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
             诊断自测进度
           </div>
@@ -387,7 +424,10 @@
           </div>
 
           <div class="exam-nav-bar" style="border-bottom:1px solid var(--border-color)">
-            <div class="exam-title">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button id="exam-back-to-hub-btn" style="width:34px; height:34px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s;" title="返回选题中心">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--text-secondary);stroke-width:2.5;stroke-linecap:round;"><polyline points="15,18 9,12 15,6"/></svg>
+              </button>
               <h3 id="exam-workspace-title">IELTS Academic Mock Exam</h3>
             </div>
             

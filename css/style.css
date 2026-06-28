@@ -239,6 +239,17 @@ input, button, select, textarea {
   transition: transform 0.3s ease;
 }
 
+/* Placement Level Selector Button */
+.placement-level-btn:hover {
+  border-color: var(--accent-primary) !important;
+  background: var(--bg-card-hover) !important;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.2);
+}
+.placement-level-btn:active {
+  transform: translateY(-1px);
+}
+
 .sidebar-profile {
   display: flex;
   align-items: center;

@@ -5,11 +5,13 @@ import { appState, switchView, updateStreakUI } from '../app.js';
 // DOM Cache
 let placementBoxEl, placementProgressEl, placementBodyEl, placementSubmitEl;
 let placementResultEl, resultGridEl, resultDetailsEl, startLearningBtnEl;
+let levelSelectorEl;
 
 // Module State
 let currentStepIndex = 0;
 let answers = {}; // Maps question ID to user answer
 let diagnosticResults = null;
+let selectedPresetBand = null; // null means user wants the test
 
 export function init() {
   placementBoxEl = document.getElementById('placement-workspace-box');
@@ -21,6 +23,7 @@ export function init() {
   resultGridEl = document.getElementById('placement-result-grid');
   resultDetailsEl = document.getElementById('placement-result-details');
   startLearningBtnEl = document.getElementById('placement-start-learning-btn');
+  levelSelectorEl = document.getElementById('placement-level-selector-box');
   
   if (placementSubmitEl) {
     placementSubmitEl.addEventListener('click', handleNextStep);
@@ -29,6 +32,9 @@ export function init() {
   if (startLearningBtnEl) {
     startLearningBtnEl.addEventListener('click', completePlacementProcess);
   }
+
+  // Level selector card buttons
+  bindLevelSelectorButtons();
 }
 
 // Activation hook
@@ -36,14 +42,64 @@ export function onActivate() {
   currentStepIndex = 0;
   answers = {};
   diagnosticResults = null;
+  selectedPresetBand = null;
   
+  // Show level selector first, hide quiz and results
+  if (levelSelectorEl) levelSelectorEl.style.display = 'block';
+  if (placementBoxEl) placementBoxEl.style.display = 'none';
+  if (placementResultEl) placementResultEl.style.display = 'none';
+}
+
+// ============================================================
+// LEVEL SELECTOR PRE-SCREEN
+// ============================================================
+function bindLevelSelectorButtons() {
+  // "Take the test" button
+  const takeTestBtn = document.getElementById('placement-take-test-btn');
+  if (takeTestBtn) {
+    takeTestBtn.addEventListener('click', () => {
+      selectedPresetBand = null;
+      showQuizScreen();
+    });
+  }
+
+  // Preset level buttons
+  document.querySelectorAll('.placement-level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const band = parseFloat(btn.getAttribute('data-band'));
+      const level = btn.getAttribute('data-level');
+      selectedPresetBand = { band, level };
+      
+      // Build a fake result object and skip to report
+      diagnosticResults = {
+        band: band,
+        mcq: '已自选',
+        writingWords: 0,
+        writingLinkers: [],
+        writingStructures: [],
+        writingFeedback: '您选择了预设水平，系统已直接为您匹配对应词库层级。建议在学习一段时间后，点击侧边栏重置水平以重新进行详细诊断。',
+        details: [],
+        isPreset: true
+      };
+
+      if (levelSelectorEl) levelSelectorEl.style.display = 'none';
+      if (placementBoxEl) placementBoxEl.style.display = 'none';
+      renderReportCard();
+      if (placementResultEl) placementResultEl.style.display = 'block';
+    });
+  });
+}
+
+function showQuizScreen() {
+  if (levelSelectorEl) levelSelectorEl.style.display = 'none';
   if (placementBoxEl) placementBoxEl.style.display = 'block';
   if (placementResultEl) placementResultEl.style.display = 'none';
-  
   renderStep();
 }
 
-// 1. Render active question card
+// ============================================================
+// QUIZ RENDERING
+// ============================================================
 function renderStep() {
   if (!placementProgressEl || !placementBodyEl) return;
   
@@ -53,46 +109,25 @@ function renderStep() {
   const q = qList[currentStepIndex];
   placementBodyEl.innerHTML = '';
   
-  // Set section title badge
+  // Section badge
   const sectionBadge = document.createElement('span');
   sectionBadge.className = 'badge badge-tech';
   sectionBadge.style.marginBottom = '12px';
   sectionBadge.textContent = q.section;
   placementBodyEl.appendChild(sectionBadge);
 
-  // Setup prompt description
+  // Prompt
   const promptEl = document.createElement('h3');
   promptEl.style.marginBottom = '16px';
   promptEl.style.lineHeight = '1.5';
+  promptEl.style.fontSize = '0.95rem';
+  promptEl.style.fontWeight = '600';
   promptEl.textContent = q.question;
   placementBodyEl.appendChild(promptEl);
 
   // Render question types
   if (q.type === 'audio_transcription') {
-    // Simulated Audio Play button
-    const audioCard = document.createElement('div');
-    audioCard.className = 'glass-card';
-    audioCard.style.display = 'flex';
-    audioCard.style.alignItems = 'center';
-    audioCard.style.gap = '15px';
-    audioCard.style.padding = '15px';
-    audioCard.style.marginBottom = '20px';
-    audioCard.innerHTML = `
-      <button class="audio-play-btn" id="placement-play-audio-btn" style="width:44px; height:44px;">
-        <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:#fff;"><path d="M8 5v14l11-7z"/></svg>
-      </button>
-      <div style="font-size:0.85rem; color:var(--text-secondary);">
-        <strong>听力音频 (Listening Track)</strong><br>
-        点击左侧按钮播放音频，根据听到的词汇进行拼写。
-      </div>
-    `;
-    placementBodyEl.appendChild(audioCard);
-    
-    // Bind speech synthesiser
-    const audioBtn = audioCard.querySelector('#placement-play-audio-btn');
-    audioBtn.addEventListener('click', () => {
-      speakText(q.audioSimText);
-    });
+    appendAudioCard(q.audioSimText);
 
     const input = document.createElement('input');
     input.type = 'text';
@@ -105,17 +140,22 @@ function renderStep() {
     placementBodyEl.appendChild(input);
     
   } else if (q.type === 'multiple_choice') {
-    // If reading question has a passage
+    // If it has an audio sim text, add audio player first
+    if (q.audioSimText) {
+      appendAudioCard(q.audioSimText);
+    }
+    
+    // If it has a reading passage
     if (q.passage) {
       const passageCard = document.createElement('div');
       passageCard.className = 'glass-card';
       passageCard.style.padding = '16px';
-      passageCard.style.fontSize = '0.9rem';
-      passageCard.style.lineHeight = '1.6';
+      passageCard.style.fontSize = '0.88rem';
+      passageCard.style.lineHeight = '1.65';
       passageCard.style.color = 'var(--text-secondary)';
       passageCard.style.marginBottom = '20px';
       passageCard.style.borderLeft = '4px solid var(--accent-success)';
-      passageCard.innerHTML = `<strong>Passage:</strong><br>${q.passage}`;
+      passageCard.innerHTML = `<strong style="display:block; margin-bottom:8px; color:var(--text-primary);">📖 Passage:</strong>${q.passage}`;
       placementBodyEl.appendChild(passageCard);
     }
 
@@ -123,8 +163,9 @@ function renderStep() {
     optionsBox.className = 'quiz-options-list';
     
     q.options.forEach(opt => {
+      const letter = opt.substring(0, 1);
       const btn = document.createElement('button');
-      btn.className = `quiz-option-btn ${answers[q.id] === opt.substring(0, 1) ? 'selected' : ''}`;
+      btn.className = `quiz-option-btn ${answers[q.id] === letter ? 'selected' : ''}`;
       btn.innerHTML = `
         <span style="font-weight: 700; color: var(--accent-primary); margin-right: 6px;">${opt.substring(0, 2)}</span>
         <span>${opt.substring(3)}</span>
@@ -132,7 +173,7 @@ function renderStep() {
       btn.addEventListener('click', () => {
         optionsBox.querySelectorAll('.quiz-option-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
-        answers[q.id] = opt.substring(0, 1);
+        answers[q.id] = letter;
       });
       optionsBox.appendChild(btn);
     });
@@ -167,82 +208,140 @@ function renderStep() {
     textarea.addEventListener('input', () => {
       const text = textarea.value.trim();
       const count = text === '' ? 0 : text.split(/\s+/).length;
-      countRow.querySelector('#placement-word-count').textContent = count;
+      const wcEl = countRow.querySelector('#placement-word-count');
+      if (wcEl) wcEl.textContent = count;
       answers[q.id] = textarea.value;
     });
     
     placementBodyEl.appendChild(textarea);
     placementBodyEl.appendChild(countRow);
     
-    // Trigger initial input check if value exists
     if (answers[q.id]) {
-      setTimeout(() => {
-        textarea.dispatchEvent(new Event('input'));
-      }, 50);
+      setTimeout(() => textarea.dispatchEvent(new Event('input')), 50);
     }
   }
 
   // Update submit button text
-  if (currentStepIndex === qList.length - 1) {
+  if (currentStepIndex === ieltsPlacementTest.questions.length - 1) {
     placementSubmitEl.textContent = '完成评测 Submit Assessment';
   } else {
     placementSubmitEl.textContent = '下一题 Next Question';
   }
 }
 
-// 2. TTS Voice simulation
-function speakText(text) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'en-GB';
-  utter.rate = 0.9;
+// Helper: create and append the audio player card
+function appendAudioCard(simText) {
+  const audioCard = document.createElement('div');
+  audioCard.className = 'glass-card';
+  audioCard.style.cssText = 'display:flex; align-items:center; gap:15px; padding:15px; margin-bottom:16px;';
   
-  const voices = window.speechSynthesis.getVoices();
-  const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.includes('GB')) ||
-                  voices.find(v => v.lang.startsWith('en'));
-  if (gbVoice) utter.voice = gbVoice;
-  
-  window.speechSynthesis.speak(utter);
+  const uid = `pla-audio-${Date.now()}`;
+  audioCard.innerHTML = `
+    <button class="audio-play-btn" id="${uid}" style="width:44px; height:44px; flex-shrink:0;">
+      <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:#fff;"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div style="font-size:0.85rem; color:var(--text-secondary);">
+      <strong>🎧 听力音频 (Listening Track)</strong><br>
+      点击左侧按钮播放听力，根据内容回答下方问题。
+    </div>
+  `;
+  placementBodyEl.appendChild(audioCard);
+
+  audioCard.querySelector(`#${uid}`).addEventListener('click', (e) => {
+    speakText(simText, e.currentTarget);
+  });
 }
 
-// 3. Coordinate navigation
+// ============================================================
+// TTS Helper — loads voices safely even on mobile Safari
+// ============================================================
+function speakText(text, btnEl) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+
+  const doSpeak = () => {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-GB';
+    utter.rate = 0.88;
+    utter.pitch = 1.05;
+
+    const voices = window.speechSynthesis.getVoices();
+    const gbVoice = voices.find(v => v.lang === 'en-GB') ||
+                    voices.find(v => v.lang.startsWith('en-GB')) ||
+                    voices.find(v => v.lang.startsWith('en'));
+    if (gbVoice) utter.voice = gbVoice;
+
+    // Update button icon to show speaking state
+    if (btnEl) {
+      btnEl.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#fff;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+    }
+    utter.onend = () => {
+      if (btnEl) btnEl.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#fff;"><path d="M8 5v14l11-7z"/></svg>';
+    };
+    utter.onerror = () => {
+      if (btnEl) btnEl.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#fff;"><path d="M8 5v14l11-7z"/></svg>';
+    };
+
+    window.speechSynthesis.speak(utter);
+  };
+
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length > 0) {
+    doSpeak();
+  } else {
+    // Mobile browsers fire voiceschanged async
+    window.speechSynthesis.addEventListener('voiceschanged', doSpeak, { once: true });
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
 function handleNextStep() {
   const qList = ieltsPlacementTest.questions;
   const q = qList[currentStepIndex];
   
-  // Validate if answered
+  // Collect text input values
   if (q.type === 'audio_transcription' || q.type === 'writing_diagnostic') {
     const input = document.getElementById(`placement_input_${q.id}`);
     if (input) answers[q.id] = input.value.trim();
   }
   
   if (!answers[q.id] || answers[q.id] === '') {
-    alert("请在进入下一步之前回答当前评估题目！");
-    return;
+    // Warn but allow skipping writing if truly stuck
+    if (q.type === 'writing_diagnostic') {
+      const skip = confirm("您的诊断写作内容为空，确定跳过吗？（这将影响写作评估分数）");
+      if (!skip) return;
+      answers[q.id] = '';
+    } else {
+      alert("请在进入下一步之前回答当前评估题目！");
+      return;
+    }
   }
 
   if (currentStepIndex < qList.length - 1) {
     currentStepIndex++;
     renderStep();
   } else {
-    // Finished all! Run grading engine.
+    window.speechSynthesis.cancel();
     evaluateTest();
   }
 }
 
-// 4. Rigorous evaluation algorithm
+// ============================================================
+// GRADING ENGINE
+// ============================================================
 function evaluateTest() {
   const qList = ieltsPlacementTest.questions;
   let correctSelectionsCount = 0;
   let textResults = [];
   
-  // Grade multiple choices and listening transcription
   qList.forEach(q => {
     if (q.type === 'audio_transcription') {
-      const ans = answers[q.id] || '';
-      const isCorrect = q.answer.toLowerCase().replace(/[^a-z0-9]/g, '') === ans.toLowerCase().replace(/[^a-z0-9]/g, '') ||
-                        q.alternatives.some(alt => alt.toLowerCase().replace(/[^a-z0-9]/g, '') === ans.toLowerCase().replace(/[^a-z0-9]/g, ''));
+      const ans = (answers[q.id] || '').trim();
+      const normalize = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const isCorrect = normalize(ans) === normalize(q.answer) ||
+                        q.alternatives.some(alt => normalize(alt) === normalize(ans));
       if (isCorrect) correctSelectionsCount++;
       textResults.push({
         name: '听力听写 - ' + q.section,
@@ -254,37 +353,35 @@ function evaluateTest() {
       const isCorrect = ans === q.answer;
       if (isCorrect) correctSelectionsCount++;
       textResults.push({
-        name: q.section + '选择题',
+        name: q.section + ' 选择题',
         status: isCorrect ? 'correct' : 'incorrect',
-        text: `您的选择："${ans}" • 参考答案："${q.answer}"`
+        text: `您的选择："${ans || '(未选择)'}" • 参考答案："${q.answer}"`
       });
     }
   });
 
-  // Grade WRITING DIAGNOSTIC paragraph
+  // Writing
   const writingAns = answers['p_w1'] || '';
-  const words = writingAns === '' ? [] : writingAns.split(/\s+/);
+  const words = writingAns.trim() === '' ? [] : writingAns.trim().split(/\s+/);
   const wordCount = words.length;
   
-  // Lexical Resource: count occurrences of academic linkers
   let linkersUsed = [];
   ieltsPlacementTest.academicLinkers.forEach(link => {
-    const regex = new RegExp(`\\b${link}\\b`, 'i');
-    if (regex.test(writingAns)) linkersUsed.push(link);
+    if (new RegExp(`\\b${link}\\b`, 'i').test(writingAns)) linkersUsed.push(link);
   });
 
-  // Grammatical Range: check for complex structures
   let structuresUsed = [];
   ieltsPlacementTest.complexSentences.forEach(struct => {
-    const regex = new RegExp(`\\b${struct}\\b`, 'i');
-    if (regex.test(writingAns)) structuresUsed.push(struct);
+    if (new RegExp(`\\b${struct}\\b`, 'i').test(writingAns)) structuresUsed.push(struct);
   });
 
-  // Score writing metrics
   let writingScore = 4.0;
   let writingFeedback = '';
   
-  if (wordCount < 20) {
+  if (wordCount === 0) {
+    writingScore = 3.5;
+    writingFeedback = '您没有提交写作内容，写作维度评分最低。';
+  } else if (wordCount < 20) {
     writingScore = 3.5;
     writingFeedback = '字数极少，无法评估逻辑连贯性，请在平时重点积累论证句式。';
   } else if (wordCount < 40) {
@@ -297,79 +394,87 @@ function evaluateTest() {
     writingScore = 6.5;
     writingFeedback = '论证完整，字数充足！成功使用了连接词 (' + (linkersUsed.join(', ') || '未检出') + ') 和复杂句式 (' + (structuresUsed.join(', ') || '未检出') + ')。';
   }
+
+  // Max MCQ = 6 questions (1 audio_transcription + 5 multiple_choice)
+  const totalMCQ = qList.filter(q => q.type !== 'writing_diagnostic').length;
+  const mcqBands = [3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]; // index = correct count
+  const mcqBand = mcqBands[Math.min(correctSelectionsCount, totalMCQ)] || 3.0;
   
-  // Combine MCQ count + Writing score to find starting band
-  // Max selections = 6. Let's weigh: MCQ makes up 60%, Writing 40%
-  // Selections score out of 9.0: 6 correct = 9.0, 5 = 8.0, 4 = 7.0, 3 = 6.0, 2 = 5.0, 1 = 4.0, 0 = 3.0
-  const mcqBands = { 6: 9.0, 5: 8.0, 4: 7.0, 3: 6.0, 2: 5.0, 1: 4.0, 0: 3.0 };
-  const mcqBand = mcqBands[correctSelectionsCount] || 3.0;
-  
-  // Average both
   let finalBand = Math.round(((mcqBand * 0.6) + (writingScore * 0.4)) * 2) / 2;
   if (finalBand < 4.0) finalBand = 4.0;
   if (finalBand > 9.0) finalBand = 9.0;
   
-  // Save results locally
   diagnosticResults = {
     band: finalBand,
-    mcq: `${correctSelectionsCount} / 6 正确`,
+    mcq: `${correctSelectionsCount} / ${totalMCQ} 正确`,
     writingWords: wordCount,
     writingLinkers: linkersUsed,
     writingStructures: structuresUsed,
-    writingFeedback: writingFeedback,
-    details: textResults
+    writingFeedback,
+    details: textResults,
+    isPreset: false
   };
   
   renderReportCard();
 }
 
-// 4. Render result report card
+// ============================================================
+// RESULT REPORT CARD
+// ============================================================
 function renderReportCard() {
-  if (!placementBoxEl || !placementResultEl || !resultGridEl || !resultDetailsEl) return;
+  if (!placementResultEl || !resultGridEl || !resultDetailsEl) return;
   
-  placementBoxEl.style.display = 'none';
+  if (placementBoxEl) placementBoxEl.style.display = 'none';
   placementResultEl.style.display = 'block';
   
   const res = diagnosticResults;
   
-  // Set Score details
   resultGridEl.innerHTML = `
     <div class="report-stat-box" style="border-color: var(--accent-primary); box-shadow: var(--shadow-glow);">
       <h5>推荐初始带宽 Recommended Band</h5>
       <p style="color:var(--accent-primary); font-size:2.2rem;">${res.band.toFixed(1)}</p>
     </div>
     <div class="report-stat-box" style="border-color: var(--accent-success);">
-      <h5>客观选择题正确率 MCQ</h5>
+      <h5>客观题正确率 MCQ Accuracy</h5>
       <p style="color:var(--accent-success)">${res.mcq}</p>
     </div>
   `;
   
-  // Set detailed analytical feedback
-  let html = `
-    <div class="report-detail-item feedback" style="border-left-color: var(--accent-warning);">
-      <h4>✍️ 写作自测诊断报告 (Task 2 Mini Essay)</h4>
-      <p>• <strong>诊断论文字数：</strong>${res.writingWords} 字（推荐目标：50-100字）</p>
-      <p>• <strong>捕获学术连接词：</strong>${res.writingLinkers.length > 0 ? res.writingLinkers.map(l => `<span class="badge badge-tech" style="text-transform:none; margin-right:4px;">${l}</span>`).join('') : '<span style="color:var(--text-muted);">暂无</span>'}</p>
-      <p>• <strong>捕获复杂句型结构：</strong>${res.writingStructures.length > 0 ? res.writingStructures.map(s => `<span class="badge badge-edu" style="text-transform:none; margin-right:4px;">${s}</span>`).join('') : '<span style="color:var(--text-muted);">暂无</span>'}</p>
-      <p style="margin-top:8px; line-height:1.5;">💡 <em>专家诊断反馈：</em>${res.writingFeedback}</p>
-    </div>
-  `;
-  
-  res.details.forEach(item => {
+  let html = '';
+
+  if (!res.isPreset) {
     html += `
-      <div class="report-detail-item ${item.status === 'correct' ? 'correct' : 'incorrect'}">
-        <h4>${item.name}</h4>
-        <p>${item.text}</p>
+      <div class="report-detail-item feedback" style="border-left-color: var(--accent-warning);">
+        <h4>✍️ 写作自测诊断报告 (Task 2 Mini Essay)</h4>
+        <p>• <strong>诊断论文字数：</strong>${res.writingWords} 字（推荐目标：50-100字）</p>
+        <p>• <strong>捕获学术连接词：</strong>${res.writingLinkers.length > 0 ? res.writingLinkers.map(l => `<span class="badge badge-tech" style="text-transform:none; margin-right:4px;">${l}</span>`).join('') : '<span style="color:var(--text-muted);">暂无</span>'}</p>
+        <p>• <strong>捕获复杂句型结构：</strong>${res.writingStructures.length > 0 ? res.writingStructures.map(s => `<span class="badge badge-edu" style="text-transform:none; margin-right:4px;">${s}</span>`).join('') : '<span style="color:var(--text-muted);">暂无</span>'}</p>
+        <p style="margin-top:8px; line-height:1.5;">💡 <em>专家诊断反馈：</em>${res.writingFeedback}</p>
       </div>
     `;
-  });
-  
-  // Set toggle recommendation
+    
+    res.details.forEach(item => {
+      html += `
+        <div class="report-detail-item ${item.status === 'correct' ? 'correct' : 'incorrect'}">
+          <h4>${item.name}</h4>
+          <p>${item.text}</p>
+        </div>
+      `;
+    });
+  } else {
+    html += `
+      <div class="report-detail-item feedback" style="border-left-color: var(--accent-secondary);">
+        <h4>ℹ️ 自选水平说明</h4>
+        <p style="line-height:1.5;">${res.writingFeedback}</p>
+      </div>
+    `;
+  }
+
   const needBeginner = res.band <= 5.5;
   html += `
     <div class="report-detail-item feedback" style="border-left-color: var(--accent-success); background: rgba(16, 185, 129, 0.04);">
       <h4>🎓 初学者脚手架模式推荐 (Beginner Scaffolding)</h4>
-      <p style="line-height:1.5;">系统检测到您的雅思评估分数为 <strong>Band ${res.band.toFixed(1)}</strong>。为了帮助您平稳起跑，我们建议您<strong>${needBeginner ? '【开启】' : '【选择性开启】'}</strong>初学者脚手架模式。这将在背词页推送最简易记忆法，并解锁真题模考的汉译和框架指引贴士。</p>
+      <p style="line-height:1.5;">系统检测到您的雅思评估分数为 <strong>Band ${res.band.toFixed(1)}</strong>。${needBeginner ? '建议【开启】' : '您可以酌情开启'}初学者脚手架模式，这将在背词页推送记忆技巧提示，并解锁真题模考的汉译指引和框架贴士。</p>
       <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
         <label style="font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;">
           <input type="checkbox" id="placement-toggle-beginner-cb" ${needBeginner ? 'checked' : ''} style="width:16px; height:16px;"> 开启初学者脚手架模式
@@ -381,7 +486,9 @@ function renderReportCard() {
   resultDetailsEl.innerHTML = html;
 }
 
-// 5. Complete Placement process, save state and route to dashboard
+// ============================================================
+// COMPLETE PLACEMENT → DASHBOARD
+// ============================================================
 function completePlacementProcess() {
   const res = diagnosticResults;
   if (!res) return;
@@ -389,27 +496,22 @@ function completePlacementProcess() {
   const cb = document.getElementById('placement-toggle-beginner-cb');
   const enableBeginner = cb ? cb.checked : false;
   
-  // Write to app state
   appState.placementComplete = true;
   appState.beginnerMode = enableBeginner;
   appState.startingBand = res.band;
   
-  // Set initial estimated bands on dashboard
   appState.examHistory.push({
     id: `placement_${Date.now()}`,
     date: new Date().toISOString().split('T')[0],
     type: 'Diagnostic',
     score: res.band,
-    details: `诊断题成绩: MCQ ${res.mcq}, 写作 ${res.writingWords}字`
+    details: res.isPreset ? `自选水平: Band ${res.band}` : `MCQ ${res.mcq}, 写作 ${res.writingWords}字`
   });
   
-  // Set starting target band based on initial band (+1.5 band target is a standard expectation)
   let target = Math.round((res.band + 1.5) * 2) / 2;
   if (target > 9.0) target = 9.0;
   appState.targetBand = target;
 
-  // Auto set vocabulary level:
-  // Band <= 5.5: Foundation, Band 6.0-7.0: Advanced, Band >= 7.5: HighScore
   if (res.band <= 5.5) {
     appState.currentVocabLevel = 'foundation';
   } else if (res.band <= 7.0) {
@@ -418,15 +520,12 @@ function completePlacementProcess() {
     appState.currentVocabLevel = 'highscore';
   }
 
-  // Register study activity today to trigger streaks
   appState.recordStudyToday();
   updateStreakUI();
-  
-  // Save state
   appState.save();
   
-  // Switch to main dashboard view pane
   switchView('dashboard');
   
-  alert(`评估打卡成功！已为您定制初始目标分数 Band ${target.toFixed(1)}，并已为您自动配置 [${appState.currentVocabLevel === 'foundation' ? '雅思筑基' : appState.currentVocabLevel === 'advanced' ? '雅思腾飞' : '雅思冲刺'}] 核心词库！`);
+  const lvlLabel = appState.currentVocabLevel === 'foundation' ? '雅思筑基' : appState.currentVocabLevel === 'advanced' ? '雅思腾飞' : '雅思冲刺';
+  alert(`🎉 评估完成！已为您定制初始目标分数 Band ${target.toFixed(1)}，并配置【${lvlLabel}】核心词库！`);
 }

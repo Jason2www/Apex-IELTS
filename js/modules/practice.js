@@ -17,6 +17,10 @@ let examInterval = null;
 let timeLeft = 0; // in seconds
 let activeModule = ''; // 'listening', 'reading', 'writing', 'speaking'
 
+// Answer storage maps (keyed by question id/num)
+let listeningMCAnswers = {}; // num -> letter answer
+let readingTFNGAnswers = {}; // num -> TRUE/FALSE/NOT GIVEN
+
 // Module-specific States
 let audioPlaying = false;
 let audioProgress = 0;
@@ -66,6 +70,8 @@ function resetExamState() {
   cancelAnimationFrame(visualizerAnimationId);
   audioPlaying = false;
   audioProgress = 0;
+  listeningMCAnswers = {};
+  readingTFNGAnswers = {};
   
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
@@ -129,6 +135,19 @@ function launchExam(moduleName) {
   
   // If Beginner mode is enabled, load floating scaffolding tips widget
   renderBeginnerExamTips(moduleName);
+
+  // Setup back-to-hub button
+  const backBtn = document.getElementById('exam-back-to-hub-btn');
+  if (backBtn) {
+    const newBackBtn = backBtn.cloneNode(true);
+    backBtn.parentNode.replaceChild(newBackBtn, backBtn);
+    newBackBtn.addEventListener('click', () => {
+      if (confirm('确定返回首页？当前测试进度将不会被保存。')) {
+        window.speechSynthesis.cancel();
+        resetExamState();
+      }
+    });
+  }
   
   timeLeft = duration;
   startExamTimer();
@@ -229,9 +248,11 @@ function setupListeningView() {
     btn.addEventListener('click', () => {
       const qNum = btn.getAttribute('data-qnum');
       const val = btn.getAttribute('data-val');
+      // Deselect siblings
       document.querySelectorAll(`#l_mc_group_${qNum} .quiz-option-btn`).forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
-      btn.setAttribute('data-selected-answer', val);
+      // Store the answer in our map (not as DOM attr which can be unreliable)
+      listeningMCAnswers[qNum] = val;
     });
   });
 
@@ -415,7 +436,7 @@ function setupReadingView() {
       const val = btn.getAttribute('data-val');
       document.querySelectorAll(`#r_tfng_group_${qNum} .tfng-btn`).forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
-      btn.setAttribute('data-selected-answer', val);
+      readingTFNGAnswers[qNum] = val;
     });
   });
 
@@ -736,15 +757,15 @@ function submitActiveExam() {
 
     const s2Keys = ieltsMockExams.listening.questions[1].questions;
     s2Keys.forEach(q => {
-      const selectedBtn = document.querySelector(`#l_mc_group_${q.num} .quiz-option-btn.selected`);
-      const ans = selectedBtn ? selectedBtn.getAttribute('data-selected-answer') : '';
+      // Use the stored answer map instead of querying DOM attributes
+      const ans = listeningMCAnswers[String(q.num)] || '';
       const isCorrect = ans === q.answer;
       if (isCorrect) correctCount++;
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${q.num}. [Section 2] ${q.text}</h4>
-          <p>您的回答：<strong style="color:${isCorrect ? 'var(--accent-success)' : 'var(--accent-danger)'}">${ans || '(未选择)'}</strong></p>
-          <p>参考答案：<strong>${q.answer}</strong></p>
+          <p>您的回答：<strong style="color:${isCorrect ? 'var(--accent-success)' : 'var(--accent-danger)'}">Option ${ans || '(未选择)'}</strong></p>
+          <p>参考答案：<strong>Option ${q.answer}</strong></p>
           <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">📊 <em>解析：</em>${q.explanation}</p>
         </div>
       `;
@@ -774,14 +795,14 @@ function submitActiveExam() {
 
     const tfngKeys = ieltsMockExams.reading.questions[1].questions;
     tfngKeys.forEach(q => {
-      const selectedBtn = document.querySelector(`#r_tfng_group_${q.num} .tfng-btn.selected`);
-      const ans = selectedBtn ? selectedBtn.getAttribute('data-selected-answer') : '';
+      // Read from the stored TFNG answers map
+      const ans = readingTFNGAnswers[String(q.num)] || '';
       const isCorrect = ans === q.answer;
       if (isCorrect) correctCount++;
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${q.num}. [TFNG] ${q.text}</h4>
-          <p>您的回答：<strong style="color:${isCorrect ? 'var(--accent-success)' : 'var(--accent-danger)'}">${ans || '(未选择)'}</strong></p>
+          <p>您的回答：<strong style="color:${isCorrect ? 'var(--accent-success)' : 'var(--accent-danger)'}">  ${ans || '(未选择)'}</strong></p>
           <p>参考答案：<strong>${q.answer}</strong></p>
           <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">📊 <em>解析：</em>${q.explanation}</p>
         </div>
