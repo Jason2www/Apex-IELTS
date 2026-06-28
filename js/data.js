@@ -1,249 +1,382 @@
-// IELTS Learning & Revision Hub - Curated Data Bank
+// Apex IELTS Learning & Revision Hub - Curated Data Bank
 // This file serves as the database containing premium preparation and revision content.
 
-export const ieltsVocabulary = [
+// --------------------------------------------------------------------------
+// 1. IELTS FOUNDATION VOCABULARY (雅思筑基词库 - Band 5.0 - 6.0)
+// --------------------------------------------------------------------------
+export const ieltsFoundationVocab = [
   {
-    id: "vocab_1",
-    word: "Procrastinate",
-    phonetic: "/prəˈkræstɪneɪt/",
-    pos: "verb",
-    meaning: "Delay or postpone action; put off doing something.",
-    translation: "拖延；延迟",
-    synonyms: ["defer", "dally", "postpone", "shirk"],
-    example: "Academic procrastinators often struggle with writing tasks, inevitably compromising their final IELTS scores.",
+    id: "f_vocab_1",
+    word: "Beneficial",
+    phonetic: "/ˌben.ɪˈfɪʃ.əl/",
+    pos: "adj.",
+    meaning: "Helpful, useful, or good.",
+    translation: "有益的；有好处的",
+    example: "Regular mock tests are highly beneficial for IELTS beginners.",
     category: "Education",
-    band: 8
+    band: 5,
+    memoryTip: "💡 联想记忆：bene- 前缀表示“好”，fit 表示“合适”，有益的事情都很合适！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-success)" stroke-width="4" stroke-dasharray="6,4" />
+      <path d="M35 50 L47 62 L65 38" fill="none" stroke="var(--accent-success)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    options: [
+      { text: "有益的；有好处的", correct: true, detail: "Beneficial - 💡 积极向上的有益之事" },
+      { text: "有害的；不利的", correct: false, detail: "Detrimental - 💡 Deleterious 有害的" },
+      { text: "平庸的；微不足道的", correct: false, detail: "Trivial - 💡 琐碎平庸的事物" },
+      { text: "古怪的；异常的", correct: false, detail: "Eccentric - 💡 行为古怪的人" }
+    ]
   },
   {
-    id: "vocab_2",
-    word: "Ubiquitous",
-    phonetic: "/juːˈbɪkwɪtəs/",
-    pos: "adjective",
-    meaning: "Present, appearing, or found everywhere.",
-    translation: "无处不在的；普遍存在的",
-    synonyms: ["omnipresent", "pervasive", "rife", "universal"],
-    example: "Smartphones have become ubiquitous in modern lecture halls, altering the paradigm of classroom interaction.",
-    category: "Technology",
-    band: 7
+    id: "f_vocab_2",
+    word: "Essential",
+    phonetic: "/ɪˈsen.ʃəl/",
+    pos: "adj.",
+    meaning: "Necessary or needed; extremely important.",
+    translation: "必不可少的；极其重要的",
+    example: "Time management is essential during the IELTS writing exam.",
+    category: "Society",
+    band: 5,
+    memoryTip: "💡 联想记忆：es-sen 拼音像“一生”，一生中必不可少、极其重要的东西！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M50 15 L85 80 L15 80 Z" fill="none" stroke="var(--accent-primary)" stroke-width="4" />
+      <path d="M50 35 L50 60 M50 70 L50 72" fill="none" stroke="var(--accent-danger)" stroke-width="6" stroke-linecap="round" />
+    </svg>`,
+    options: [
+      { text: "可有可无的；次要的", correct: false, detail: "Redundant - 💡 冗余的多余的" },
+      { text: "必不可少的；极其重要的", correct: true, detail: "Essential - 💡 拼图最核心的一块" },
+      { text: "暂时的；转瞬即逝的", correct: false, detail: "Transient - 💡 短暂飞逝的" },
+      { text: "模糊的；不确定的", correct: false, detail: "Vague - 💡 难以看清的细节" }
+    ]
   },
   {
-    id: "vocab_3",
-    word: "Mitigate",
-    phonetic: "/ˈmɪtɪɡeɪt/",
-    pos: "verb",
-    meaning: "Make something bad less severe, serious, or painful.",
-    translation: "缓解；减轻；平息",
-    synonyms: ["alleviate", "assuage", "diminish", "palliate"],
-    example: "Governments must implement strict carbon taxes to mitigate the catastrophic impacts of climate change.",
-    category: "Environment",
-    band: 7
-  },
-  {
-    id: "vocab_4",
-    word: "Paradigm",
-    phonetic: "/ˈpærədaɪm/",
-    pos: "noun",
-    meaning: "A typical example or pattern of something; a model.",
-    translation: "范式；典范；样板",
-    synonyms: ["archetype", "exemplar", "prototype", "standard"],
-    example: "The shift toward remote learning represents a major paradigm change in global tertiary education.",
+    id: "f_vocab_3",
+    word: "Acquire",
+    phonetic: "/əˈkwaɪər/",
+    pos: "v.",
+    meaning: "To get or obtain something.",
+    translation: "获得；习得；购得",
+    example: "Children acquire languages much faster than adults.",
     category: "Education",
-    band: 8
+    band: 5.5,
+    memoryTip: "💡 联想记忆：ac- 去，quire- 寻求，努力寻求最终“获得”了它！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M30 70 L50 40 L70 70 M50 40 L50 15 M50 15 L40 25 M50 15 L60 25" fill="none" stroke="var(--accent-secondary)" stroke-width="4" stroke-linecap="round" />
+      <rect x="25" y="70" width="50" height="15" rx="5" fill="none" stroke="var(--accent-secondary)" stroke-width="4" />
+    </svg>`,
+    options: [
+      { text: "失去；丢弃", correct: false, detail: "Forfeit - 💡 失去或没收" },
+      { text: "获得；习得", correct: true, detail: "Acquire - 💡 比如技能的习得" },
+      { text: "拒绝；谢绝", correct: false, detail: "Decline - 💡 委婉的拒绝" },
+      { text: "阻碍；防碍", correct: false, detail: "Hinder - 💡 阻挡前进" }
+    ]
   },
   {
-    id: "vocab_5",
-    word: "Anachronistic",
-    phonetic: "/əˌnæk rəˈnɪs tɪk/",
-    pos: "adjective",
-    meaning: "Belonging or appropriate to a period other than that in which it exists.",
-    translation: "时代错误的；落后于时代的",
-    synonyms: ["archaic", "outdated", "obsolete", "antiquated"],
-    example: "Relying purely on rote-memorization in language learning is increasingly viewed as anachronistic.",
-    category: "Society",
-    band: 9
-  },
-  {
-    id: "vocab_6",
-    word: "Detrimental",
-    phonetic: "/ˌdetrɪˈmentl/",
-    pos: "adjective",
-    meaning: "Tending to cause harm.",
-    translation: "有害的；不利的",
-    synonyms: ["adverse", "deleterious", "pernicious", "harmful"],
-    example: "Excessive consumption of highly processed foods has a highly detrimental impact on public health.",
-    category: "Health",
-    band: 7
-  },
-  {
-    id: "vocab_7",
-    word: "Acquiesce",
-    phonetic: "/ˌækwiˈes/",
-    pos: "verb",
-    meaning: "Accept something reluctantly but without protest.",
-    translation: "默许；勉强同意",
-    synonyms: ["concede", "comply", "assent", "yield"],
-    example: "Local councils often acquiesce to large developers, sacrificing green belts for residential high-rises.",
-    category: "Society",
-    band: 9
-  },
-  {
-    id: "vocab_8",
-    word: "Cognizant",
-    phonetic: "/ˈkɒɡnɪzənt/",
-    pos: "adjective",
-    meaning: "Having knowledge or being aware of.",
-    translation: "知晓的；意识到的",
-    synonyms: ["aware", "conscious", "mindful", "apprised"],
-    example: "Policy makers must remain cognizant of socioeconomic disparities when implementing standard digital taxes.",
-    category: "Society",
-    band: 8
-  },
-  {
-    id: "vocab_9",
-    word: "Exacerbate",
-    phonetic: "/ɪɡˈzæsəbeɪt/",
-    pos: "verb",
-    meaning: "Make a problem, bad situation, or negative feeling worse.",
-    translation: "加剧；使恶化",
-    synonyms: ["aggravate", "worsen", "inflame", "intensify"],
-    example: "Unplanned urbanization is likely to exacerbate local drainage issues during peak monsoon seasons.",
-    category: "Environment",
-    band: 7
-  },
-  {
-    id: "vocab_10",
-    word: "Salient",
-    phonetic: "/ˈseɪliənt/",
-    pos: "adjective",
-    meaning: "Most noticeable or important.",
-    translation: "显著的；最突出的",
-    synonyms: ["prominent", "conspicuous", "paramount", "pivotal"],
-    example: "One of the most salient arguments in favor of renewable energy is its low operational carbon footprint.",
-    category: "Environment",
-    band: 8
-  },
-  {
-    id: "vocab_11",
-    word: "Ameliorate",
-    phonetic: "/əˈmiːliəreɪt/",
-    pos: "verb",
-    meaning: "Make something bad better.",
-    translation: "改善；改良",
-    synonyms: ["improve", "enhance", "rectify", "upgrade"],
-    example: "Subsidies for low-income families can significantly ameliorate child poverty in industrial hubs.",
-    category: "Society",
-    band: 9
-  },
-  {
-    id: "vocab_12",
-    word: "Pervasive",
-    phonetic: "/pəˈveɪsɪv/",
-    pos: "adjective",
-    meaning: "Spreading widely throughout an area or a group of people.",
-    translation: "弥漫的；无处不在的",
-    synonyms: ["ubiquitous", "permeating", "prevalent", "widespread"],
-    example: "The pervasive influence of advertising dictates consumer behavior on an unprecedented scale.",
-    category: "Society",
-    band: 7
-  },
-  {
-    id: "vocab_13",
-    word: "Cognitive",
-    phonetic: "/ˈkɒɡnɪtɪv/",
-    pos: "adjective",
-    meaning: "Relating to conscious intellectual activity (such as thinking, reasoning, or remembering).",
-    translation: "认知的；脑力的",
-    synonyms: ["mental", "intellectual", "cerebral", "rational"],
-    example: "Bilingual education is believed to enhance cognitive flexibility and problem-solving skills in young pupils.",
-    category: "Education",
-    band: 7
-  },
-  {
-    id: "vocab_14",
-    word: "Egalitarian",
-    phonetic: "/ɪˌɡælɪˈteəriən/",
-    pos: "adjective",
-    meaning: "Believing in or based on the principle that all people are equal and deserve equal rights and opportunities.",
-    translation: "平等主义的",
-    synonyms: ["democratic", "fair", "impartial", "unbiased"],
-    example: "An egalitarian education system ensures that children of all backgrounds have access to high-quality facilities.",
-    category: "Society",
-    band: 8
-  },
-  {
-    id: "vocab_15",
-    word: "Pragmatic",
-    phonetic: "/præɡˈmætɪk/",
-    pos: "adjective",
-    meaning: "Dealing with things sensibly and realistically in a way that is based on practical rather than theoretical considerations.",
-    translation: "务实的；实际的",
-    synonyms: ["practical", "expedient", "utilitarian", "hard-headed"],
-    example: "Taking a pragmatic approach to language learning involves focusing on daily communication skills first.",
-    category: "Education",
-    band: 8
-  },
-  {
-    id: "vocab_16",
-    word: "Imperative",
-    phonetic: "/ɪmˈperətɪv/",
-    pos: "adjective",
-    meaning: "Of vital importance; crucial.",
-    translation: "迫切的；至关重要的",
-    synonyms: ["essential", "crucial", "mandatory", "obligatory"],
-    example: "It is absolutely imperative that local councils construct affordable public housing complexes near transit routes.",
-    category: "Society",
-    band: 8
-  },
-  {
-    id: "vocab_17",
-    word: "Foster",
-    phonetic: "/ˈfɒstə/",
-    pos: "verb",
-    meaning: "Encourage the development of something (especially something desirable).",
-    translation: "培养；促进",
-    synonyms: ["nurture", "cultivate", "stimulate", "encourage"],
-    example: "Interactive classroom activities foster collaboration and critical thinking among international candidates.",
-    category: "Education",
-    band: 7
-  },
-  {
-    id: "vocab_18",
-    word: "Transient",
-    phonetic: "/ˈtrænziənt/",
-    pos: "adjective",
-    meaning: "Lasting only for a short time; impermanent.",
-    translation: "短暂的；转瞬即逝的",
-    synonyms: ["ephemeral", "fleeting", "evanescent", "temporary"],
-    example: "The economic boom caused by tourism is often transient, dropping dramatically during the off-season.",
-    category: "Society",
-    band: 9
-  },
-  {
-    id: "vocab_19",
-    word: "Profound",
-    phonetic: "/prəˈfaʊnd/",
-    pos: "adjective",
-    meaning: "Very great or intense; having or showing great knowledge or insight.",
-    translation: "深远的；深刻的",
-    synonyms: ["extreme", "insightful", "acute", "deep"],
-    example: "The implementation of automated factory lines has had a profound effect on the blue-collar workforce.",
-    category: "Technology",
-    band: 7
-  },
-  {
-    id: "vocab_20",
-    word: "Unprecedented",
-    phonetic: "/ʌnˈpresɪdentɪd/",
-    pos: "adjective",
-    meaning: "Never done or known before.",
-    translation: "空前的；史无前例的",
-    synonyms: ["unparalleled", "groundbreaking", "novel", "unexampled"],
-    example: "The rapid development of synthetic vaccines was achieved at an unprecedented speed.",
+    id: "f_vocab_4",
+    word: "Sufficient",
+    phonetic: "/səˈfɪʃ.ənt/",
+    pos: "adj.",
+    meaning: "Enough for a particular purpose.",
+    translation: "充足的；足够的",
+    example: "Make sure you have sufficient evidence to support your argument.",
     category: "Science",
-    band: 8
+    band: 6,
+    memoryTip: "💡 联想记忆：suf- 在...下面，fici- 做，在底下做足了准备，自然很“充足”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <rect x="20" y="30" width="60" height="40" rx="6" fill="none" stroke="var(--accent-success)" stroke-width="4" />
+      <line x1="30" y1="50" x2="70" y2="50" stroke="var(--accent-success)" stroke-width="6" stroke-linecap="round" />
+      <circle cx="50" cy="50" r="12" fill="var(--bg-base)" stroke="var(--accent-success)" stroke-width="4" />
+    </svg>`,
+    options: [
+      { text: "匮乏的；稀缺的", correct: false, detail: "Scarce - 💡 资源极度稀缺" },
+      { text: "充足的；足够的", correct: true, detail: "Sufficient - 💡 满足要求的数量" },
+      { text: "过剩的；多余的", correct: false, detail: "Superfluous - 💡 溢出多余的水" },
+      { text: "有限的；受限的", correct: false, detail: "Restricted - 💡 被条框限制的" }
+    ]
+  },
+  {
+    id: "f_vocab_5",
+    word: "Consequences",
+    phonetic: "/ˈkɒn.sɪ.kwəns.ɪz/",
+    pos: "n.",
+    meaning: "Results of a particular action, often bad.",
+    translation: "后果；影响（常指坏的）",
+    example: "Deforestation leads to severe ecological consequences.",
+    category: "Environment",
+    band: 6,
+    memoryTip: "💡 联想记忆：con- 共同，sequence- 顺序，按顺序共同发生的一系列“后果”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <rect x="15" y="65" width="20" height="20" rx="3" fill="none" stroke="var(--text-secondary)" stroke-width="3" />
+      <rect x="40" y="45" width="20" height="40" rx="3" fill="none" stroke="var(--text-secondary)" stroke-width="3" />
+      <rect x="65" y="25" width="20" height="60" rx="3" fill="none" stroke="var(--accent-danger)" stroke-width="3" />
+      <path d="M15 25 L45 45 L75 80" fill="none" stroke="var(--accent-danger)" stroke-width="4" stroke-dasharray="4,4" />
+    </svg>`,
+    options: [
+      { text: "原因；动机", correct: false, detail: "Catalyst - 💡 触发的引子" },
+      { text: "后果；影响（常指坏的）", correct: true, detail: "Consequences - 💡 行为导致的结果" },
+      { text: "巧合；偶然", correct: false, detail: "Coincidence - 💡 碰巧发生在一起" },
+      { text: "前兆；预兆", correct: false, detail: "Harbinger - 💡 预示未来的来临" }
+    ]
   }
 ];
 
+// --------------------------------------------------------------------------
+// 2. IELTS ADVANCED VOCABULARY (雅思腾飞词库 - Band 6.5 - 7.5)
+// --------------------------------------------------------------------------
+export const ieltsAdvancedVocab = [
+  {
+    id: "a_vocab_1",
+    word: "Mitigate",
+    phonetic: "/ˈmɪt.ɪ.ɡeɪt/",
+    pos: "v.",
+    meaning: "To make something less harmful, unpleasant, or bad.",
+    translation: "缓解；减轻；平息",
+    example: "Governments must implement carbon taxes to mitigate climate change.",
+    category: "Environment",
+    band: 7,
+    memoryTip: "💡 联想记忆：miti- 词根表示“温和”，gate- 门，将愤怒挡在门外，使其“缓解”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M20 30 L50 15 L80 30 L80 65 C80 80 50 90 50 90 C50 90 20 80 20 65 Z" fill="none" stroke="var(--accent-success)" stroke-width="4" />
+      <path d="M35 55 L47 67 L65 42" fill="none" stroke="var(--accent-success)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    options: [
+      { text: "加剧；使恶化", correct: false, detail: "Exacerbate - 💡 使坏情况变得更坏" },
+      { text: "缓解；减轻；平息", correct: true, detail: "Mitigate - 💡 减轻灾难带来的负面" },
+      { text: "忽视；不理会", correct: false, detail: "Disregard - 💡 当作没看见" },
+      { text: "推翻；否决", correct: false, detail: "Overturn - 💡 彻底颠覆决定" }
+    ]
+  },
+  {
+    id: "a_vocab_2",
+    word: "Ubiquitous",
+    phonetic: "/juːˈbɪk.wɪ.təs/",
+    pos: "adj.",
+    meaning: "Seeming to be everywhere.",
+    translation: "无处不在的；普遍存在的",
+    example: "Smartphones have become ubiquitous in modern lecture halls.",
+    category: "Technology",
+    band: 7,
+    memoryTip: "💡 联想记忆：ubi- 哪里，quitus- 快速，到处都在快速出现，真是“无处不在”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <circle cx="50" cy="50" r="28" fill="none" stroke="var(--accent-secondary)" stroke-width="3" />
+      <circle cx="50" cy="50" r="8" fill="var(--accent-secondary)" />
+      <line x1="50" y1="10" x2="50" y2="90" stroke="var(--accent-secondary)" stroke-width="2" />
+      <line x1="10" y1="50" x2="90" y2="50" stroke="var(--accent-secondary)" stroke-width="2" />
+      <circle cx="15" cy="50" r="4" fill="var(--accent-secondary)" />
+      <circle cx="85" cy="50" r="4" fill="var(--accent-secondary)" />
+      <circle cx="50" cy="15" r="4" fill="var(--accent-secondary)" />
+      <circle cx="50" cy="85" r="4" fill="var(--accent-secondary)" />
+    </svg>`,
+    options: [
+      { text: "无处不在的；普遍存在的", correct: true, detail: "Ubiquitous - 💡 像空气般到处都是" },
+      { text: "极其罕见的", correct: false, detail: "Sparse - 💡 稀松散乱的存在" },
+      { text: "局部的；区域性的", correct: false, detail: "Localized - 💡 局限在某一个小角落" },
+      { text: "绝迹的；灭绝的", correct: false, detail: "Extinct - 💡 已经彻底消失的" }
+    ]
+  },
+  {
+    id: "a_vocab_3",
+    word: "Detrimental",
+    phonetic: "/ˌdet.rɪˈmen.təl/",
+    pos: "adj.",
+    meaning: "Causing harm or damage.",
+    translation: "有害的；不利的",
+    example: "Excessive screen time has a highly detrimental impact on sleep.",
+    category: "Health",
+    band: 7,
+    memoryTip: "💡 联想记忆：detri- 词根表示“磨损、毁坏”，ment-名词，有磨损毁坏作用的“有害物”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-danger)" stroke-width="4" />
+      <line x1="25" y1="25" x2="75" y2="75" stroke="var(--accent-danger)" stroke-width="6" />
+      <path d="M42 35 L58 35 M50 35 L50 55 M44 58 L56 58" fill="none" stroke="var(--accent-danger)" stroke-width="4" stroke-linecap="round" />
+    </svg>`,
+    options: [
+      { text: "健康的；有益的", correct: false, detail: "Salubrious - 💡 对身体大有脾益的" },
+      { text: "中立的；无害的", correct: false, detail: "Innocuous - 💡 温和且无毒的" },
+      { text: "有害的；不利的", correct: true, detail: "Detrimental - 💡 带来实质损害的" },
+      { text: "微弱的；不明显的", correct: false, detail: "Subtle - 💡 难以察觉的波动" }
+    ]
+  },
+  {
+    id: "a_vocab_4",
+    word: "Foster",
+    phonetic: "/ˈfɒs.tər/",
+    pos: "v.",
+    meaning: "To encourage the development of something.",
+    translation: "培养；促进；抚育",
+    example: "Interactive classroom activities foster collaborative learning.",
+    category: "Education",
+    band: 7,
+    memoryTip: "💡 联想记忆：foster 读音像“扶持”，扶持学生，就是“培养”和“促进”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M50 25 C35 5 15 30 50 75 C85 30 65 5 50 25 Z" fill="none" stroke="var(--accent-danger)" stroke-width="4" />
+      <path d="M50 75 L50 90 M30 85 L70 85" fill="none" stroke="var(--accent-primary)" stroke-width="4" stroke-linecap="round" />
+    </svg>`,
+    options: [
+      { text: "扼杀；阻碍", correct: false, detail: "Stifle - 💡 掐断火苗，令人窒息" },
+      { text: "培养；促进；抚育", correct: true, detail: "Foster - 💡 像扶持小苗一样培养" },
+      { text: "放弃；遗弃", correct: false, detail: "Abandon - 💡 中途彻底放弃" },
+      { text: "批判；谴责", correct: false, detail: "Denounce - 💡 公开斥责或揭发" }
+    ]
+  },
+  {
+    id: "a_vocab_5",
+    word: "Exacerbate",
+    phonetic: "/ɪɡˈzæs.ə.beɪt/",
+    pos: "v.",
+    meaning: "To make something that is already bad even worse.",
+    translation: "加剧；使恶化",
+    example: "Unplanned urbanization is likely to exacerbate local drainage issues.",
+    category: "Environment",
+    band: 7.5,
+    memoryTip: "💡 联想记忆：ex- 加强，acerb- 词根表示“酸辣、刻薄”，变得越来越酸辣刻薄，情况“加剧恶化”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M15 80 L35 60 L50 70 L85 25" fill="none" stroke="var(--accent-danger)" stroke-width="4" stroke-linecap="round" />
+      <path d="M85 25 L65 23 M85 25 L83 45" fill="none" stroke="var(--accent-danger)" stroke-width="4" stroke-linecap="round" />
+      <line x1="15" y1="50" x2="85" y2="50" stroke="var(--border-color)" stroke-width="2" stroke-dasharray="4,4" />
+    </svg>`,
+    options: [
+      { text: "好转；改善", correct: false, detail: "Ameliorate - 💡 使坏情况转好" },
+      { text: "平静；缓和", correct: false, detail: "Alleviate - 💡 平复痛苦与紧张" },
+      { text: "加剧；使恶化", correct: true, detail: "Exacerbate - 💡 伤口撒盐，雪上加霜" },
+      { text: "预防；阻止", correct: false, detail: "Preclude - 💡 提前排除可能" }
+    ]
+  }
+];
+
+// --------------------------------------------------------------------------
+// 3. IELTS HIGH-SCORE VOCABULARY (雅思冲刺词库 - Band 8.0 - 9.0)
+// --------------------------------------------------------------------------
+export const ieltsHighScoreVocab = [
+  {
+    id: "h_vocab_1",
+    word: "Anachronistic",
+    phonetic: "/əˌnæk.rəˈnɪs.tɪk/",
+    pos: "adj.",
+    meaning: "Existing in the wrong historical period; out of date.",
+    translation: "时代错误的；落后于时代的",
+    example: "Relying purely on rote-memorization is increasingly viewed as anachronistic.",
+    category: "Society",
+    band: 9,
+    memoryTip: "💡 联想记忆：ana- 错误反向，chron- 词根时间（如 Chronicle 编年史），时间轴反了，即“时代错误”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <circle cx="50" cy="50" r="35" fill="none" stroke="var(--accent-primary)" stroke-width="4" />
+      <line x1="50" y1="50" x2="50" y2="25" stroke="var(--accent-primary)" stroke-width="4" stroke-linecap="round" />
+      <line x1="50" y1="50" x2="70" y2="60" stroke="var(--accent-danger)" stroke-width="4" stroke-linecap="round" />
+      <path d="M25 50 A 25 25 0 0 1 75 50" fill="none" stroke="var(--accent-warning)" stroke-width="4" stroke-dasharray="4,4" />
+    </svg>`,
+    options: [
+      { text: "时代错误的；落后于时代的", correct: true, detail: "Anachronistic - 💡 与时代格格不入的古董" },
+      { text: "与时俱进的；现代的", correct: false, detail: "Contemporary - 💡 同属一个时代的潮流" },
+      { text: "富有远见的；超前的", correct: false, detail: "Visionary - 💡 跨越时代，指明未来的路" },
+      { text: "怀旧的；怀古的", correct: false, detail: "Nostalgic - 💡 留恋过去，伤怀旧日" }
+    ]
+  },
+  {
+    id: "h_vocab_2",
+    word: "Acquiesce",
+    phonetic: "/ˌæk.wiˈes/",
+    pos: "v.",
+    meaning: "To accept something reluctantly but without protest.",
+    translation: "默许；勉强同意",
+    example: "Local councils often acquiesce to large developers.",
+    category: "Society",
+    band: 9,
+    memoryTip: "💡 联想记忆：ac- 去，quie- 安静，默默安静下来，虽然不愿意但也只能“默许同意”了！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <path d="M20 40 Q50 20 80 40" fill="none" stroke="var(--text-secondary)" stroke-width="4" />
+      <path d="M20 70 Q50 85 80 70" fill="none" stroke="var(--accent-secondary)" stroke-width="4" stroke-linecap="round" />
+      <circle cx="50" cy="50" r="6" fill="var(--accent-secondary)" />
+    </svg>`,
+    options: [
+      { text: "公开抗议；强烈反对", correct: false, detail: "Protest - 💡 游行呐喊，坚决抵制" },
+      { text: "默许；勉强同意", correct: true, detail: "Acquiesce - 💡 虽不情愿，但默不作声地顺从" },
+      { text: "积极倡导；极力推荐", correct: false, detail: "Advocate - 💡 摇旗呐喊，极力主张" },
+      { text: "彻底澄清；洗脱罪名", correct: false, detail: "Vindicate - 💡 事实证明其清白无辜" }
+    ]
+  },
+  {
+    id: "h_vocab_3",
+    word: "Procrastinate",
+    phonetic: "/prəˈkræs.tɪ.neɪt/",
+    pos: "v.",
+    meaning: "To delay doing something until a later time.",
+    translation: "拖延；延迟行动",
+    example: "Academic procrastinators struggle with scheduled IELTS revision plans.",
+    category: "Education",
+    band: 8.5,
+    memoryTip: "💡 联想记忆：pro- 向前投，crastin- 词根表示“明天”，总是把事情扔到明天做，这就是“拖延”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <circle cx="50" cy="50" r="38" fill="none" stroke="var(--accent-warning)" stroke-width="4" />
+      <path d="M50 20 L50 50 L75 50" fill="none" stroke="var(--accent-warning)" stroke-width="4" stroke-linecap="round" />
+      <path d="M20 80 L80 80" stroke="var(--accent-danger)" stroke-width="5" stroke-linecap="round" />
+      <circle cx="20" cy="80" r="4" fill="var(--accent-danger)" />
+      <circle cx="80" cy="80" r="4" fill="var(--accent-danger)" />
+    </svg>`,
+    options: [
+      { text: "雷厉风行；立即执行", correct: false, detail: "Expedite - 💡 加速推进进程" },
+      { text: "拖延；延迟行动", correct: true, detail: "Procrastinate - 💡 雅思新手最致命的明日复明日" },
+      { text: "持之以恒；坚持不懈", correct: false, detail: "Persevere - 💡 迎难而上，咬牙坚持" },
+      { text: "放弃抵抗；妥协屈服", correct: false, detail: "Succumb - 💡 终究向诱惑或压力低头" }
+    ]
+  },
+  {
+    id: "h_vocab_4",
+    word: "Egalitarian",
+    phonetic: "/ɪˌɡæl.ɪˈteə.ri.ən/",
+    pos: "adj.",
+    meaning: "Based on the principle that all people are equal.",
+    translation: "平等主义的",
+    example: "An egalitarian education system ensures equal opportunities for all.",
+    category: "Society",
+    band: 8.5,
+    memoryTip: "💡 联想记忆：egal- 词根源自 equal（平等），itarian- 主义的，崇尚人人均等的“平等主义”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <line x1="20" y1="50" x2="80" y2="50" stroke="var(--accent-success)" stroke-width="6" stroke-linecap="round" />
+      <line x1="20" y1="65" x2="80" y2="65" stroke="var(--accent-success)" stroke-width="6" stroke-linecap="round" />
+      <circle cx="50" cy="30" r="10" fill="none" stroke="var(--accent-success)" stroke-width="4" />
+    </svg>`,
+    options: [
+      { text: "平等主义的", correct: true, detail: "Egalitarian - 💡 追求教育资源绝对均等分配" },
+      { text: "精英主义的；特权的", correct: false, detail: "Elitist - 💡 少数金字塔尖享有特权" },
+      { text: "威权主义的；独裁的", correct: false, detail: "Authoritarian - 💡 强权压制，绝对服从命令" },
+      { text: "自由放任的", correct: false, detail: "Anarchic - 💡 无序无政府的绝对自由状态" }
+    ]
+  },
+  {
+    id: "h_vocab_5",
+    word: "Paradigm",
+    phonetic: "/ˈpær.ə.daɪm/",
+    pos: "n.",
+    meaning: "A typical example or pattern of something; a model.",
+    translation: "范式；典范；典型样板",
+    example: "The shift toward remote learning represents a major educational paradigm change.",
+    category: "Education",
+    band: 8,
+    memoryTip: "💡 联想记忆：para- 平行侧边，digm- 显示，平列展示的参考标准，这就是“范式典范”！",
+    svgIcon: `<svg viewBox="0 0 100 100" class="bcz-svg-icon">
+      <rect x="20" y="20" width="60" height="60" rx="10" fill="none" stroke="var(--accent-secondary)" stroke-width="4" />
+      <circle cx="38" cy="38" r="6" fill="var(--accent-secondary)" />
+      <circle cx="62" cy="38" r="6" fill="var(--accent-secondary)" />
+      <circle cx="38" cy="62" r="6" fill="var(--accent-secondary)" />
+      <circle cx="62" cy="62" r="6" fill="var(--accent-secondary)" />
+      <line x1="50" y1="20" x2="50" y2="80" stroke="var(--accent-secondary)" stroke-width="2" stroke-dasharray="4,4" />
+    </svg>`,
+    options: [
+      { text: "反例；异类", correct: false, detail: "Anomaly - 💡 偏离轨道的异常反例" },
+      { text: "范式；典范；典型样板", correct: true, detail: "Paradigm - 💡 成为行业公认的基础框架和参照物" },
+      { text: "预言；臆测", correct: false, detail: "Conjecture - 💡 缺乏凭据的主观猜测" },
+      { text: "副产品；衍生物", correct: false, detail: "Byproduct - 💡 主干流程意外带来的附加物" }
+    ]
+  }
+];
+
+// Fallback legacy array so that any other scripts importing ieltsVocabulary do not break.
+export const ieltsVocabulary = [...ieltsFoundationVocab, ...ieltsAdvancedVocab, ...ieltsHighScoreVocab];
+
+// --------------------------------------------------------------------------
+// 4. IELTS MOCK PRACTICE EXAMS (听、读、写、说真题素材库)
+// --------------------------------------------------------------------------
 export const ieltsMockExams = {
   reading: {
     title: "IELTS Reading Academic: The Revolution of Precision Agriculture",
@@ -473,43 +606,6 @@ In conclusion, although artificial intelligence will undoubtedly revolutionize e
           { phrase: "transactional instruction", explanation: "Instruction focused solely on exchanging information (Band 9)." },
           { phrase: "moral mentorship", explanation: "Guiding the ethical and character development of a person (Band 8+)." }
         ]
-      },
-      {
-        id: "w_p2",
-        title: "Environment & Global Development",
-        prompt: "Economic development is essential to escape poverty, but it inevitably leads to environmental destruction. Do the benefits of economic growth outweigh the environmental damage?",
-        minWords: 250,
-        structure: [
-          {
-            section: "Introduction (30-50 words)",
-            advice: "Acknowledge the paradox of growth vs. environmental damage, and present a balanced thesis stating whether sustainable growth can mitigate this."
-          },
-          {
-            section: "Body Paragraph 1 (80-100 words)",
-            advice: "Discuss the severe impacts of industrialization on ecosystems (pollution, habitat loss)."
-          },
-          {
-            section: "Body Paragraph 2 (80-100 words)",
-            advice: "Argue that wealth generated by economic growth provides the resources and technology needed for ecological preservation (green energy, advanced recycling)."
-          },
-          {
-            section: "Conclusion (30-40 words)",
-            advice: "Reiterate that economic growth is net positive, provided governments steer it toward green initiatives."
-          }
-        ],
-        modelEssay: `The tension between global economic development and ecological preservation represents one of the most pressing dilemmas of the modern era. While industrial expansion has historically resulted in severe environmental degradation, I argue that the socioeconomic benefits of economic growth ultimately outweigh the ecological damages, as financial prosperity provides the crucial capital and technology necessary to transition toward sustainable practices.
-
-To begin with, the negative externalities of unchecked economic progress are undeniable. In the initial phases of industrialization, factories discharge colossal amounts of greenhouse gases into the atmosphere and dump toxic effluents into local waterways, destroying rich ecosystems. The rapid growth of manufacturing centers also demands raw resources, driving deforestation in areas like the Amazon. Consequently, biodiversity suffers, and local communities experience severe health complications. 
-
-Nonetheless, economic growth is not a permanent threat to nature; rather, it is the primary vehicle through which ecological solutions are financed. Low-income nations are often forced to exploit their natural habitats for immediate survival. Once a country crosses the threshold of development, it gains the fiscal capacity to invest in renewable energy infrastructure like wind and nuclear power. Moreover, affluent societies possess the educational standards and advanced scientific resources required to engineer innovations such as plastic-eating bacteria and smart grid management systems. 
-
-In conclusion, although the early steps of industrial progress cause substantial environmental harm, halting economic growth is an impractical solution that would trap millions in poverty. Instead, the wealth and technology generated by development should be harnessed to foster green infrastructure. Therefore, the long-term benefits of growth outweigh the immediate ecological toll.`,
-        vocabularyHighlights: [
-          { phrase: "pressing dilemmas", explanation: "Urgent, difficult problems requiring immediate action (Band 7+)." },
-          { phrase: "negative externalities", explanation: "Unintended harmful side effects of industrial/commercial actions (Band 9 economics term)." },
-          { phrase: "toxic effluents", explanation: "Harmful chemical liquid waste discharged into waterways (Band 8+)." },
-          { phrase: "fiscal capacity", explanation: "The financial budget capability of a government (Band 8+)." }
-        ]
       }
     ]
   },
@@ -539,30 +635,6 @@ In conclusion, although the early steps of industrial progress cause substantial
           { bandCriteria: "Lexical Resource", text: "Advanced collocations like 'embarked on', 'pristine, mist-shrouded', 'deeply etched in my memory', and 'symbolic rite of passage' raise the vocabulary score to a solid Band 8.5+." },
           { bandCriteria: "Grammatical Range", text: "Uses complex structures such as relative clauses ('journey I embarked on...', 'who were...') and adverbial clauses ('Although the rail journey...')." }
         ]
-      },
-      {
-        id: "s_c2",
-        title: "An Environmental Project",
-        prompt: `
-          Describe an environmental project or initiative you know about.
-          You should say:
-          - What the project is about
-          - Where it is located
-          - How you learned about it
-          - And explain why you think this project is important.
-        `,
-        modelAnswer: `
-          "I would like to talk about a highly innovative environmental initiative known as the 'Urban Reforestation Project,' which is located in the heart of my home city, Shenzhen. It is a government-funded initiative aimed at integrating vertical gardens and small pocket forests into highly dense commercial corridors. 
-
-          I first learned about this project through a documentary broadcasted on a national science channel last autumn. The program highlighted how civil engineers and urban agronomists collaborated to retrofit existing concrete overpasses and high-rise facades with modular organic soil beds, enabling climbing ivy and drought-resistant shrubs to flourish.
-
-          I believe this project is of paramount importance for several critical reasons. Primarily, Shenzhen is a bustling megacity, and the pervasive concrete surfaces contribute significantly to the 'urban heat island' effect. By cloaking these structures in lush greenery, the localized temperature is lowered by up to three degrees Celsius. Furthermore, these vertical foliage arrays act as natural bio-filters, absorbing air pollutants like nitrogen dioxide and trapping airborne particulate matter. On an aesthetic level, it offers busy office workers a refreshing visual respite from the monochrome grey skyline, effectively reconnecting city dwellers with nature. It serves as a pragmatic blueprint for future sustainable smart cities."
-        `,
-        analysis: [
-          { bandCriteria: "Fluency & Coherence", text: "Maintains a steady speech rate with natural pauses, using clear logical connectors like 'primarily', 'furthermore', and 'on an aesthetic level'." },
-          { bandCriteria: "Lexical Resource", text: "Rich theme-specific vocabulary: 'dense commercial corridors', 'pocket forests', 'urban heat island effect', 'visual respite', and 'pragmatic blueprint'." },
-          { bandCriteria: "Grammatical Range", text: "Employs passive structures ('is located', 'is aimed at'), complex noun phrases ('highly dense commercial corridors'), and participle phrases ('enabling climbing ivy...')." }
-        ]
       }
     ]
   },
@@ -586,16 +658,6 @@ In conclusion, although the early steps of industrial progress cause substantial
             ],
             answer: "B",
             explanation: "Inversion requires the auxiliary verb 'do' to precede the subject 'people' when the negative adverb 'Rarely' starts the sentence."
-          },
-          {
-            question: "Under no circumstances ___________ compromise their study routines before the actual IELTS test.",
-            options: [
-              "A. students should",
-              "B. should students",
-              "C. students ought to"
-            ],
-            answer: "B",
-            explanation: "The restrictive phrase 'Under no circumstances' triggers inversion, requiring the modal 'should' to come before the subject 'students'."
           }
         ]
       },
@@ -615,52 +677,108 @@ In conclusion, although the early steps of industrial progress cause substantial
             ],
             answer: "B",
             explanation: "The formula 'It was + [rapid industrialization] + that + [caused...]' correctly emphasizes the subject."
-          },
-          {
-            question: "It is the immersive environment ___________ enables language learners to master advanced vocabulary rapidly.",
-            options: [
-              "A. which",
-              "B. that",
-              "C. where"
-            ],
-            answer: "B",
-            explanation: "Standard cleft sentences use 'that' to connect the emphasized element with the relative clause, regardless of whether it is a thing, place, or person."
-          }
-        ]
-      },
-      {
-        id: "g_3",
-        title: "Inverted Conditionals (虚拟倒装条件句)",
-        description: "Omitting the word 'if' in formal conditional structures (often Type 3 or mixed) and placing the auxiliary/modal verb at the front. Extends grammatical range score.",
-        formulas: [
-          "Had + Subject + Past Participle (for Type 3 / Past events)",
-          "Were + Subject + to + Verb (for Type 2 / Future events)",
-          "Should + Subject + Verb (for Type 1 / Present events)"
-        ],
-        example: "Had the government intervened earlier, the economic crisis would have been entirely avoided.",
-        quiz: [
-          {
-            question: "Which of the following is the correct conditional inversion for: 'If the council had constructed more bicycle lanes, congestion would have fallen.'",
-            options: [
-              "A. Had the council constructed more bicycle lanes, congestion would have fallen.",
-              "B. Constructing more bicycle lanes, the council would have fallen congestion.",
-              "C. Did the council construct more bicycle lanes, congestion would have fallen."
-            ],
-            answer: "A",
-            explanation: "In Type 3 conditionals, we omit 'if' and invert the auxiliary 'had' with the subject 'the council' to get 'Had the council...'"
-          },
-          {
-            question: "___________ further information be required, please do not hesitate to contact our admissions officer.",
-            options: [
-              "A. Were",
-              "B. Should",
-              "C. Had"
-            ],
-            answer: "B",
-            explanation: "The sentence refers to a future possibility (Type 1). The auxiliary 'Should' correctly replaces 'if' ('If further information should be required...')."
           }
         ]
       }
     ]
   }
+};
+
+// --------------------------------------------------------------------------
+// 5. RIGOROUS PLACEMENT / DIAGNOSTIC ASSESSMENT DATA
+// --------------------------------------------------------------------------
+export const ieltsPlacementTest = {
+  duration: 600, // 10 minutes diagnostic
+  questions: [
+    {
+      id: "p_l1",
+      section: "Listening (听力评估)",
+      type: "audio_transcription",
+      audioSimText: "The academic conference was rescheduled to the fourth of September.",
+      question: "🎧 点击下方语音按钮听取录音，并写出您听到的会议重新安排的具体日期 (请用英文书写日期，例如 '1st of October' 或 'first of October'):",
+      tip: "提示：注意序数词拼写和介词搭配。",
+      answer: "fourth of September",
+      alternatives: ["4th of September", "September the fourth", "September the 4th"]
+    },
+    {
+      id: "p_l2",
+      section: "Listening (听力评估)",
+      type: "multiple_choice",
+      audioSimText: "Due to solar storms, the satellite telemetry data fluctuated periodically.",
+      question: "🎧 听取录音，选择 satellite telemetry data 发生周期性波动的原因 (What caused the data fluctuation?):",
+      options: [
+        "A. Technical faults in the ground radar receivers",
+        "B. Solar storms disrupting cosmic telemetry",
+        "C. Fluctuations in localized wind currents"
+      ],
+      answer: "B"
+    },
+    {
+      id: "p_r1",
+      section: "Reading (阅读评估)",
+      type: "multiple_choice",
+      passage: "The rapid dispersal of synthetic microfibers into marine food webs has long eluded chemical monitoring. These tiny synthetic filaments, originating mostly from laundered domestic apparel, pass undetected through wastewater filtration grids, eventually accumulating in the tissues of key filter-feeding organisms.",
+      question: "📖 阅读上方学术段落，指出 synthetic microfibers (合成微纤维) 是如何进入海洋食物网的 (How do microfibers enter the food webs?):",
+      options: [
+        "A. They are directly discharged by cruise ships in deep waters.",
+        "B. They bypass municipal filtration networks after clothes washing.",
+        "C. They are synthesized naturally by filter-feeding marine organisms."
+      ],
+      answer: "B"
+    },
+    {
+      id: "p_r2",
+      section: "Reading (阅读评估)",
+      type: "multiple_choice",
+      passage: "In tertiary education, the implementation of peer-evaluation arrays often meets institutional skepticism. Faculty members argue that novices lack the rubrics calibration necessary to score colleagues fairly, whereas proponents assert that evaluating peers enhances the evaluator's own analytical skills.",
+      question: "📖 阅读上方学术段落，指出反对者 (Faculty members) 质疑同伴互评的主要原因是什么 (Why are skeptics concerned?):",
+      options: [
+        "A. It takes too much classroom time to calibrate scores.",
+        "B. Students are biased toward close friends.",
+        "C. Students lack the training/standards to grade peers fairly."
+      ],
+      answer: "C"
+    },
+    {
+      id: "p_g1",
+      section: "Grammar (语法评估)",
+      type: "multiple_choice",
+      question: "✍️ 选择正确且符合学术高分标准的倒装句 (Choose the correct inverted sentence):",
+      options: [
+        "A. Seldom the administration has encountered such strong student resistance.",
+        "B. Seldom has the administration encountered such strong student resistance.",
+        "C. Seldom the administration encountered did such strong student resistance."
+      ],
+      answer: "B"
+    },
+    {
+      id: "p_g2",
+      section: "Grammar (语法评估)",
+      type: "multiple_choice",
+      question: "✍️ 将下列句子改写为强调分裂句，选择最完美的一项 (Select the correct cleft sentence for: 'Inadequate public funding, rather than low motivation, limits educational reforms.'):",
+      options: [
+        "A. It is inadequate public funding, rather than low motivation, that limits educational reforms.",
+        "B. Educational reforms was limited by inadequate public funding not low motivation.",
+        "C. What limited educational reforms it was rather than low motivation but inadequate public funding."
+      ],
+      answer: "A"
+    },
+    {
+      id: "p_w1",
+      section: "Writing (写作能力诊断评估)",
+      type: "writing_diagnostic",
+      question: "✍️ 诊断写作任务 (Task 2 Mini Essay): 请围绕以下雅思考生高频写作话题，撰写一段 50 - 100 字左右的论点陈述 (请使用英语作答，系统将分析您的学术连词和句式多样性):",
+      topic: "Prompt: Some people believe that mobile phones should be completely banned in primary schools. To what extent do you agree or disagree?",
+      targetWords: "50-100 words"
+    }
+  ],
+  // Diagnostic scoring dictionaries
+  academicLinkers: [
+    "however", "therefore", "moreover", "furthermore", "consequently", "nevertheless", 
+    "on the other hand", "in contrast", "as a result", "in addition", "thus", "hence", "conversely"
+  ],
+  complexSentences: [
+    "although", "even though", "because", "since", "while", "whereas", "which", "that", "who", "whom",
+    "if", "unless", "provided that", "had the", "should you", "were to", "not only", "but also", "it is"
+  ]
 };

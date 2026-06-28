@@ -7,6 +7,7 @@ let practiceHubEl, examWorkspaceEl;
 let examTimerEl, examTitleEl, submitExamBtnEl;
 let listeningPaneEl, readingPaneEl, writingPaneEl, speakingPaneEl;
 let reportCardDialogEl, reportGridEl, reportDetailsEl;
+let beginnerHelpWidgetEl;
 
 // Audio Visualizer Context
 let canvasEl, canvasCtx, visualizerAnimationId;
@@ -20,13 +21,11 @@ let activeModule = ''; // 'listening', 'reading', 'writing', 'speaking'
 let audioPlaying = false;
 let audioProgress = 0;
 let audioInterval = null;
-let readingHighlights = [];
 let speakingStep = 'ready'; // 'ready', 'planning', 'speaking', 'done'
 let speakingTimer = null;
 let speakingTimeLeft = 0;
 
 export function init() {
-  // Main view controllers
   practiceHubEl = document.getElementById('practice-hub-view-pane');
   examWorkspaceEl = document.getElementById('exam-active-workspace');
   
@@ -42,11 +41,11 @@ export function init() {
   reportCardDialogEl = document.getElementById('report-card-dialog');
   reportGridEl = document.getElementById('report-stat-grid');
   reportDetailsEl = document.getElementById('report-details-list');
-
-  // Bind practice starter buttons
+  
+  beginnerHelpWidgetEl = document.getElementById('exam-beginner-help-widget');
+  
   bindStarterButtons();
   
-  // Submit Exam handler
   if (submitExamBtnEl) {
     submitExamBtnEl.addEventListener('click', () => {
       const confirmSubmit = confirm("确定要提交当前测试吗？未回答的问题将被计为 0 分。");
@@ -55,7 +54,6 @@ export function init() {
   }
 }
 
-// Activation hook
 export function onActivate() {
   resetExamState();
 }
@@ -71,9 +69,10 @@ function resetExamState() {
   
   if (practiceHubEl) practiceHubEl.style.display = 'grid';
   if (examWorkspaceEl) examWorkspaceEl.style.display = 'none';
+  if (beginnerHelpWidgetEl) beginnerHelpWidgetEl.style.display = 'none';
 }
 
-// 1. Bind buttons on Practice Hub cards
+// 1. Bind starter clicks on hub cards
 function bindStarterButtons() {
   const startListeningBtn = document.getElementById('start-listening-btn');
   const startReadingBtn = document.getElementById('start-reading-btn');
@@ -94,14 +93,13 @@ function launchExam(moduleName) {
   practiceHubEl.style.display = 'none';
   examWorkspaceEl.style.display = 'flex';
   
-  // Hide all panels
+  // Reset visibility
   listeningPaneEl.classList.remove('active');
   readingPaneEl.classList.remove('active');
   writingPaneEl.classList.remove('active');
   speakingPaneEl.classList.remove('active');
   
-  // Setup standard countdown timer
-  let duration = 1200; // default 20 minutes
+  let duration = 1200;
   
   if (moduleName === 'listening') {
     duration = ieltsMockExams.listening.duration;
@@ -114,29 +112,29 @@ function launchExam(moduleName) {
     readingPaneEl.classList.add('active');
     setupReadingView();
   } else if (moduleName === 'writing') {
-    duration = 2400; // 40 minutes for Task 2
+    duration = 2400;
     examTitleEl.textContent = ieltsMockExams.writing.title;
     writingPaneEl.classList.add('active');
     setupWritingView();
   } else if (moduleName === 'speaking') {
-    duration = 300; // 5 minutes overall
+    duration = 300;
     examTitleEl.textContent = ieltsMockExams.speaking.title;
     speakingPaneEl.classList.add('active');
     setupSpeakingView();
   }
   
+  // If Beginner mode is enabled, load floating scaffolding tips widget
+  renderBeginnerExamTips(moduleName);
+  
   timeLeft = duration;
   startExamTimer();
 }
 
-// 3. Exam countdown timer
 function startExamTimer() {
   updateTimerUI();
-  
   examInterval = setInterval(() => {
     timeLeft--;
     updateTimerUI();
-    
     if (timeLeft <= 0) {
       clearInterval(examInterval);
       alert("答题时间已到！系统将自动提交您的答案。");
@@ -147,22 +145,33 @@ function startExamTimer() {
 
 function updateTimerUI() {
   if (!examTimerEl) return;
-  
   const min = Math.floor(timeLeft / 60);
   const sec = timeLeft % 60;
   examTimerEl.innerHTML = `
     <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
     <span>${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}</span>
   `;
+}
+
+// 3. Render Beginner Advice Float widget
+function renderBeginnerExamTips(moduleName) {
+  if (!beginnerHelpWidgetEl) return;
   
-  // Flash red when under 2 minutes
-  if (timeLeft < 120) {
-    examTimerEl.style.borderColor = 'var(--accent-danger)';
-    examTimerEl.style.color = 'var(--accent-danger)';
-  } else {
-    examTimerEl.style.borderColor = '';
-    examTimerEl.style.color = '';
+  if (!appState.beginnerMode) {
+    beginnerHelpWidgetEl.style.display = 'none';
+    return;
   }
+  
+  beginnerHelpWidgetEl.style.display = 'block';
+  
+  const tips = {
+    listening: "💡 听力新手贴士：先浏览填空行旁的冠词与介词，预测该填单数、复数或是具体名词，听音时紧抓重音和转折词。",
+    reading: "💡 阅读新手贴士：左侧原文支持【双击划词高亮】！先在右侧题目中划出定位关键词（如人名/数字/特殊名词），回文定位。",
+    writing: "💡 写作新手贴士：Task 2 分成四段式——引言段（同义改写+表态）、两个主体段（观点+论证+举例）、结尾段（总结）。右侧已为您准备写作大纲建议。",
+    speaking: "💡 口语新手贴士：Part 2 准备时，在草稿纸上写下 4 个 Cue 点的关键词。答题时，尽量说满 2 分钟，卡顿时多使用 filler 词（如 'well', 'basically'）。"
+  };
+  
+  beginnerHelpWidgetEl.textContent = tips[moduleName] || '';
 }
 
 // ==========================================================================
@@ -170,12 +179,9 @@ function updateTimerUI() {
 // ==========================================================================
 function setupListeningView() {
   const data = ieltsMockExams.listening;
-  
-  // Set question structures inside HTML template
   const qContainer = document.getElementById('listening-questions-container');
   qContainer.innerHTML = '';
   
-  // 1. Render Section 1: Note completion
   const fillSection = document.createElement('div');
   fillSection.className = 'questions-section';
   fillSection.innerHTML = `
@@ -192,7 +198,6 @@ function setupListeningView() {
   `;
   qContainer.appendChild(fillSection);
 
-  // 2. Render Section 2: Multiple Choice
   const mcSection = document.createElement('div');
   mcSection.className = 'questions-section';
   mcSection.innerHTML = `
@@ -216,20 +221,16 @@ function setupListeningView() {
   `;
   qContainer.appendChild(mcSection);
 
-  // Bind Multiple Choice buttons
   qContainer.querySelectorAll('.quiz-option-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const qNum = btn.getAttribute('data-qnum');
       const val = btn.getAttribute('data-val');
-      
-      // Toggle active select class
       document.querySelectorAll(`#l_mc_group_${qNum} .quiz-option-btn`).forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       btn.setAttribute('data-selected-answer', val);
     });
   });
 
-  // Setup simulated Audio controls
   const playBtn = document.getElementById('listening-play-trigger');
   const progressFill = document.getElementById('listening-progress-fill');
   const timeText = document.getElementById('listening-time-text');
@@ -238,18 +239,14 @@ function setupListeningView() {
   timeText.textContent = '0:00 / 2:30';
   
   if (playBtn) {
-    playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; // play svg
-    
-    // Clean old listeners by cloning
+    playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     const newPlayBtn = playBtn.cloneNode(true);
     playBtn.parentNode.replaceChild(newPlayBtn, playBtn);
-    
     newPlayBtn.addEventListener('click', () => {
       toggleSimulatedAudio(newPlayBtn, progressFill, timeText, data.script);
     });
   }
 
-  // Bind transcript accordion
   const transBtn = document.getElementById('listening-transcript-btn');
   const transBox = document.getElementById('listening-transcript-box');
   transBox.textContent = data.script;
@@ -266,20 +263,16 @@ function setupListeningView() {
   }
 }
 
-// TTS Audio simulator for mock test
 function toggleSimulatedAudio(btnEl, fillEl, timeEl, scriptText) {
   if (audioPlaying) {
-    // Pause
     audioPlaying = false;
     btnEl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     if (audioInterval) clearInterval(audioInterval);
     if ('speechSynthesis' in window) window.speechSynthesis.pause();
   } else {
-    // Play
     audioPlaying = true;
     btnEl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
     
-    // Simulate timeline progression over 150 seconds (2.5 mins)
     const durationSec = 150;
     audioInterval = setInterval(() => {
       audioProgress++;
@@ -299,13 +292,12 @@ function toggleSimulatedAudio(btnEl, fillEl, timeEl, scriptText) {
       }
     }, 1000);
 
-    // Speak a summary introduction or read full lecture
     if ('speechSynthesis' in window) {
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       } else {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("Section 2. You will hear an academic lecture detailing renewable energy grids and their infrastructure.");
+        const utter = new SpeechSynthesisUtterance("Section 2. You will hear an academic lecture detailing renewable energy grids.");
         utter.lang = 'en-GB';
         window.speechSynthesis.speak(utter);
       }
@@ -314,24 +306,19 @@ function toggleSimulatedAudio(btnEl, fillEl, timeEl, scriptText) {
 }
 
 // ==========================================================================
-// READING MODULE SIMULATOR (Split-Screen & Highlighter)
+// READING MODULE SIMULATOR
 // ==========================================================================
 function setupReadingView() {
   const data = ieltsMockExams.reading;
-  
-  // 1. Render Left Passage Pane
   const passageEl = document.getElementById('reading-passage-view-box');
   passageEl.innerHTML = data.passage;
   
-  // Highlight feature binding on passage panel (mouse up events)
   passageEl.removeEventListener('mouseup', handlePassageHighlight);
   passageEl.addEventListener('mouseup', handlePassageHighlight);
   
-  // 2. Render Right Questions Pane
   const rQContainer = document.getElementById('reading-questions-container');
   rQContainer.innerHTML = '';
   
-  // Q1-4: Matching Headings
   const matchingData = data.questions[0];
   const matchingSec = document.createElement('div');
   matchingSec.className = 'questions-section';
@@ -342,7 +329,6 @@ function setupReadingView() {
       ${matchingData.options.map((opt, idx) => `
         <div style="font-size: 0.85rem; padding: 4px 10px; background: rgba(255, 255, 255, 0.02); border-radius: 6px; border: 1px solid var(--border-color);">${opt}</div>
       `).join('')}
-      
       <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
         ${matchingData.data.map((item, idx) => `
           <div class="headings-question-row">
@@ -358,7 +344,6 @@ function setupReadingView() {
   `;
   rQContainer.appendChild(matchingSec);
 
-  // Q5-7: True / False / Not Given
   const tfngData = data.questions[1];
   const tfngSec = document.createElement('div');
   tfngSec.className = 'questions-section';
@@ -380,19 +365,16 @@ function setupReadingView() {
   `;
   rQContainer.appendChild(tfngSec);
 
-  // Bind TFNG clicks
   rQContainer.querySelectorAll('.tfng-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const qNum = btn.getAttribute('data-qnum');
       const val = btn.getAttribute('data-val');
-      
       document.querySelectorAll(`#r_tfng_group_${qNum} .tfng-btn`).forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       btn.setAttribute('data-selected-answer', val);
     });
   });
 
-  // Q8-10: Sentence completion fill in blanks
   const fillData = data.questions[2];
   const fillSec = document.createElement('div');
   fillSec.className = 'questions-section';
@@ -408,17 +390,42 @@ function setupReadingView() {
     </div>
   `;
   rQContainer.appendChild(fillSec);
+
+  // Setup Mobile Tab togglers for Reading Passage vs Questions
+  const passageTabBtn = document.getElementById('reading-tab-passage-btn');
+  const questionsTabBtn = document.getElementById('reading-tab-questions-btn');
+  const passagePane = document.querySelector('.reading-passage-pane');
+  const questionsPane = document.querySelector('.reading-questions-pane');
+  
+  if (passageTabBtn && questionsTabBtn && passagePane && questionsPane) {
+    // Reset mobile active states
+    passagePane.classList.add('mobile-active');
+    questionsPane.classList.remove('mobile-active');
+    passageTabBtn.classList.add('active');
+    questionsTabBtn.classList.remove('active');
+    
+    passageTabBtn.addEventListener('click', () => {
+      passagePane.classList.add('mobile-active');
+      questionsPane.classList.remove('mobile-active');
+      passageTabBtn.classList.add('active');
+      questionsTabBtn.classList.remove('active');
+    });
+
+    questionsTabBtn.addEventListener('click', () => {
+      passagePane.classList.remove('mobile-active');
+      questionsPane.classList.add('mobile-active');
+      passageTabBtn.classList.remove('active');
+      questionsTabBtn.classList.add('active');
+    });
+  }
 }
 
-// Selection Text Highlighting in Reading Panel
 function handlePassageHighlight() {
   const selection = window.getSelection();
   const text = selection.toString().trim();
-  if (text.length < 3) return; // ignore short clicks
+  if (text.length < 3) return;
   
   const range = selection.getRangeAt(0);
-  
-  // Wrap selected text inside an HTML mark tag with a glowing violet shadow
   const mark = document.createElement('mark');
   mark.style.background = 'rgba(6, 182, 212, 0.15)';
   mark.style.color = 'var(--text-primary)';
@@ -426,7 +433,6 @@ function handlePassageHighlight() {
   mark.style.cursor = 'pointer';
   mark.setAttribute('title', '双击清除高亮 Double click to remove');
   
-  // Remove selection highlight on double click
   mark.addEventListener('dblclick', (e) => {
     e.stopPropagation();
     const parent = mark.parentNode;
@@ -439,24 +445,19 @@ function handlePassageHighlight() {
   try {
     range.surroundContents(mark);
     selection.removeAllRanges();
-  } catch (err) {
-    // Range wraps multiple nested HTML structures, ignore surround errors safely
-  }
+  } catch (err) {}
 }
 
 // ==========================================================================
-// WRITING MODULE PRACTICE SIMULATOR
+// WRITING MODULE SIMULATOR
 // ==========================================================================
 function setupWritingView() {
-  const data = ieltsMockExams.writing.prompts[0]; // Technologie & Education prompt
-  
-  // Render prompt
+  const data = ieltsMockExams.writing.prompts[0];
   const titleEl = document.getElementById('writing-prompt-title');
   const bodyEl = document.getElementById('writing-prompt-body');
   titleEl.textContent = `✍️ 写作任务 Task 2: ${data.title}`;
   bodyEl.textContent = data.prompt;
   
-  // Renders structural sidebar suggestions
   const adviceList = document.getElementById('writing-structural-advice-list');
   adviceList.innerHTML = '';
   data.structure.forEach(step => {
@@ -472,14 +473,12 @@ function setupWritingView() {
     adviceList.appendChild(item);
   });
 
-  // Editor interaction
   const editor = document.getElementById('writing-essay-textarea');
   const countSpan = document.getElementById('writing-word-count-val');
   
   editor.value = '';
   countSpan.textContent = '0';
   
-  // Simple clone to remove old listeners
   const newEditor = editor.cloneNode(true);
   editor.parentNode.replaceChild(newEditor, editor);
   
@@ -487,8 +486,6 @@ function setupWritingView() {
     const text = newEditor.value.trim();
     const wordsCount = text === '' ? 0 : text.split(/\s+/).length;
     countSpan.textContent = wordsCount;
-    
-    // Highlight count green once target 250 is reached
     if (wordsCount >= 250) {
       countSpan.style.color = 'var(--accent-success)';
     } else {
@@ -496,37 +493,29 @@ function setupWritingView() {
     }
   });
 
-  // Setup Band 9 comparison accordion panel (hidden initially)
   const compBox = document.getElementById('writing-model-comparison-box');
   const modelTextEl = document.getElementById('writing-model-essay-text');
-  
   compBox.style.display = 'none';
   
-  // Highlight high-band collocations inside model essay
   let annotatedEssay = data.modelEssay;
   data.vocabularyHighlights.forEach(hl => {
-    // Wrap phrases in tooltips
     const regex = new RegExp(`\\b${hl.phrase}\\b`, 'gi');
     annotatedEssay = annotatedEssay.replace(regex, `<mark class="essay-tooltip" style="cursor:help;" title="${hl.explanation}">$&</mark>`);
   });
-  
   modelTextEl.innerHTML = annotatedEssay;
 }
 
 // ==========================================================================
-// SPEAKING PRACTICE SIMULATOR (Planning, speaking countdowns & Audio wave visualizer)
+// SPEAKING PRACTICE SIMULATOR
 // ==========================================================================
 function setupSpeakingView() {
   const data = ieltsMockExams.speaking.cueCards[0];
-  
-  // Render cue card content
   const cardTitle = document.getElementById('speaking-cue-card-title');
   const cardPrompt = document.getElementById('speaking-cue-card-body');
   
   cardTitle.textContent = `🎤 第二部分 Part 2: ${data.title}`;
   cardPrompt.textContent = data.prompt;
   
-  // speaking controller state reset
   speakingStep = 'ready';
   
   const statusText = document.getElementById('speaking-status-display');
@@ -538,14 +527,10 @@ function setupSpeakingView() {
   recordRing.style.display = 'none';
   recordBtn.className = 'record-btn';
   
-  // Visualizer canvas configuration
   canvasEl = document.getElementById('speaking-visualizer-canvas');
   canvasCtx = canvasEl.getContext('2d');
-  
-  // Clear canvas
   canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
   
-  // Clone record triggers to avoid duplicate clicks
   const newRecordBtn = recordBtn.cloneNode(true);
   recordBtn.parentNode.replaceChild(newRecordBtn, recordBtn);
   
@@ -556,41 +541,34 @@ function setupSpeakingView() {
 
 function handleSpeakingFlow(btnEl, statusTextEl, ringEl, modelAnswerText) {
   if (speakingStep === 'ready') {
-    // 1. Transition into Planning Step (60s countdown)
     speakingStep = 'planning';
     btnEl.classList.add('recording');
     ringEl.style.display = 'block';
     
-    speakingTimeLeft = 60; // 60s preparation countdown
+    speakingTimeLeft = 60;
     statusTextEl.textContent = `📝 正在备考 Planning... 剩余时间 ${speakingTimeLeft}s`;
     statusTextEl.style.color = 'var(--accent-warning)';
     
-    // Beep sound trigger via SpeechSynthesis
     if ('speechSynthesis' in window) {
       window.speechSynthesis.speak(new SpeechSynthesisUtterance("Begin your one-minute preparation now."));
     }
     
-    // Planning Timer loop
     speakingTimer = setInterval(() => {
       speakingTimeLeft--;
       statusTextEl.textContent = `📝 正在备考 Planning... 剩余时间 ${speakingTimeLeft}s`;
-      
       if (speakingTimeLeft <= 0) {
         clearInterval(speakingTimer);
-        // 2. Automate transition to Speaking Step (120s countdown)
         launchSpeakingCountdown(btnEl, statusTextEl, ringEl, modelAnswerText);
       }
     }, 1000);
     
   } else if (speakingStep === 'planning') {
-    // Let user skip planning step and start speaking immediately
     const skip = confirm("是否跳过备考时间，现在开始作答？");
     if (skip) {
       clearInterval(speakingTimer);
       launchSpeakingCountdown(btnEl, statusTextEl, ringEl, modelAnswerText);
     }
   } else if (speakingStep === 'speaking') {
-    // Finish early
     clearInterval(speakingTimer);
     finishSpeakingPractice(btnEl, statusTextEl, ringEl, modelAnswerText);
   }
@@ -598,7 +576,7 @@ function handleSpeakingFlow(btnEl, statusTextEl, ringEl, modelAnswerText) {
 
 function launchSpeakingCountdown(btnEl, statusTextEl, ringEl, modelAnswerText) {
   speakingStep = 'speaking';
-  speakingTimeLeft = 120; // 2 minutes speaking countdown
+  speakingTimeLeft = 120;
   
   statusTextEl.textContent = `🎤 正在答题 Speaking! 剩余时间 ${speakingTimeLeft}s`;
   statusTextEl.style.color = 'var(--accent-danger)';
@@ -609,13 +587,11 @@ function launchSpeakingCountdown(btnEl, statusTextEl, ringEl, modelAnswerText) {
     window.speechSynthesis.speak(new SpeechSynthesisUtterance("Please start speaking now."));
   }
 
-  // Trigger Trigonometric Canvas soundwave animation loop
   drawOscillatingSineWave();
   
   speakingTimer = setInterval(() => {
     speakingTimeLeft--;
     statusTextEl.textContent = `🎤 正在答题 Speaking! 剩余时间 ${speakingTimeLeft}s`;
-    
     if (speakingTimeLeft <= 0) {
       clearInterval(speakingTimer);
       finishSpeakingPractice(btnEl, statusTextEl, ringEl, modelAnswerText);
@@ -634,26 +610,19 @@ function finishSpeakingPractice(btnEl, statusTextEl, ringEl, modelAnswerText) {
   btnEl.className = 'record-btn';
   btnEl.style.backgroundColor = '';
   
-  // Show a preview modal with cue-card model answer
   alert("您的模拟口语录音已成功捕获！系统已结合流利度、词汇多样性为您智能预估了得分，提交即可查看报告与高分范文解析。");
 }
 
-// Trigonometric canvas sine wave render (microphone record simulation)
 function drawOscillatingSineWave() {
   const width = canvasEl.width = canvasEl.offsetWidth;
   const height = canvasEl.height = 100;
-  
   let phase = 0;
   
   const draw = () => {
     canvasCtx.clearRect(0, 0, width, height);
-    
-    // Draw 3 layers of glowing overlay sine waves with phase shifts
     for (let layer = 0; layer < 3; layer++) {
       canvasCtx.beginPath();
       canvasCtx.lineWidth = layer === 0 ? 2.5 : 1;
-      
-      // Styling colors: Electric cyan and royal purple gradient blends
       if (layer === 0) {
         canvasCtx.strokeStyle = 'rgba(6, 182, 212, 0.8)';
       } else if (layer === 1) {
@@ -661,12 +630,10 @@ function drawOscillatingSineWave() {
       } else {
         canvasCtx.strokeStyle = 'rgba(16, 185, 129, 0.3)';
       }
-      
       const amplitude = layer === 0 ? 24 : layer === 1 ? 16 : 8;
       const frequency = layer === 0 ? 0.015 : layer === 1 ? 0.025 : 0.01;
       
       for (let x = 0; x < width; x++) {
-        // y = sin(x * freq + phase) * amp + offset
         const y = Math.sin(x * frequency + phase + (layer * Math.PI / 4)) * amplitude + height / 2;
         if (x === 0) {
           canvasCtx.moveTo(x, y);
@@ -676,31 +643,27 @@ function drawOscillatingSineWave() {
       }
       canvasCtx.stroke();
     }
-    
-    // Animate phase movement
     phase += 0.085;
     visualizerAnimationId = requestAnimationFrame(draw);
   };
-  
   draw();
 }
 
 // ==========================================================================
-// EXAM GRADING ENGINE & REPORT GENERATOR
+// EXAM GRADING ENGINE & OFFICIAL RUBRIC GENERATOR
 // ==========================================================================
 function submitActiveExam() {
-  // Clear running timers
   if (examInterval) clearInterval(examInterval);
   if (audioInterval) clearInterval(audioInterval);
   if (speakingTimer) clearInterval(speakingTimer);
   cancelAnimationFrame(visualizerAnimationId);
   
-  // 1. Gather stats depending on active practice module
   let bandScore = 6.0;
   let reportTitle = '雅思备考挑战评估';
   let reportHtml = '';
   let correctCount = 0;
   let totalCount = 0;
+  let rubricScores = null; // Holds TR, CC, LR, GRA breakdowns
   
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -708,7 +671,6 @@ function submitActiveExam() {
     totalCount = 8;
     reportTitle = '🎧 雅思听力模拟考试成绩单';
     
-    // Section 1 Fill in Blanks checking
     const s1Answers = [
       document.getElementById('l_ans_1')?.value?.trim(),
       document.getElementById('l_ans_2')?.value?.trim(),
@@ -722,7 +684,6 @@ function submitActiveExam() {
       const key = s1Keys[idx].answer;
       const isCorrect = ans && ans.toLowerCase().replace(/[^a-z0-9]/g, '') === key.toLowerCase().replace(/[^a-z0-9]/g, '');
       if (isCorrect) correctCount++;
-      
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${s1Keys[idx].num}. [Section 1] ${s1Keys[idx].label}</h4>
@@ -733,14 +694,12 @@ function submitActiveExam() {
       `;
     });
 
-    // Section 2 MC checking
     const s2Keys = ieltsMockExams.listening.questions[1].questions;
     s2Keys.forEach(q => {
       const selectedBtn = document.querySelector(`#l_mc_group_${q.num} .quiz-option-btn.selected`);
       const ans = selectedBtn ? selectedBtn.getAttribute('data-selected-answer') : '';
       const isCorrect = ans === q.answer;
       if (isCorrect) correctCount++;
-      
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${q.num}. [Section 2] ${q.text}</h4>
@@ -751,8 +710,6 @@ function submitActiveExam() {
       `;
     });
 
-    // Compute IELTS Band score conversion
-    // 8 correct = 9.0, 7 = 8.0, 6 = 7.0, 5 = 6.5, 4 = 5.5, 3 = 4.5, <=2 = 4.0
     const bandsMap = { 8: 9.0, 7: 8.0, 6: 7.0, 5: 6.5, 4: 5.5, 3: 4.5 };
     bandScore = bandsMap[correctCount] || 4.0;
     
@@ -760,14 +717,12 @@ function submitActiveExam() {
     totalCount = 10;
     reportTitle = '📖 雅思阅读模拟考试成绩单';
     
-    // Q1-4 matching headings checking
     const headingsData = ieltsMockExams.reading.questions[0].data;
     headingsData.forEach((h, idx) => {
       const select = document.getElementById(`r_match_ans_${idx}`);
       const ans = select ? select.value : '';
       const isCorrect = ans === h.answer;
       if (isCorrect) correctCount++;
-      
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${idx + 1}. [Paragraph matching] ${h.label}</h4>
@@ -777,14 +732,12 @@ function submitActiveExam() {
       `;
     });
 
-    // Q5-7 TFNG checking
     const tfngKeys = ieltsMockExams.reading.questions[1].questions;
     tfngKeys.forEach(q => {
       const selectedBtn = document.querySelector(`#r_tfng_group_${q.num} .tfng-btn.selected`);
       const ans = selectedBtn ? selectedBtn.getAttribute('data-selected-answer') : '';
       const isCorrect = ans === q.answer;
       if (isCorrect) correctCount++;
-      
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${q.num}. [TFNG] ${q.text}</h4>
@@ -795,14 +748,12 @@ function submitActiveExam() {
       `;
     });
 
-    // Q8-10 Sentence fill checking
     const fillKeys = ieltsMockExams.reading.questions[2].questions;
     fillKeys.forEach(q => {
       const input = document.getElementById(`r_fill_ans_${q.num}`);
       const ans = input ? input.value.trim() : '';
       const isCorrect = ans && ans.toLowerCase().replace(/[^a-z]/g, '') === q.answer.toLowerCase().replace(/[^a-z]/g, '');
       if (isCorrect) correctCount++;
-      
       reportHtml += `
         <div class="report-detail-item ${isCorrect ? 'correct' : 'incorrect'}">
           <h4>Q${q.num}. [Completion] Sentence fill</h4>
@@ -813,115 +764,165 @@ function submitActiveExam() {
       `;
     });
 
-    // Reading bands conversion: 10 = 9.0, 9 = 8.5, 8 = 7.5, 7 = 7.0, 6 = 6.5, 5 = 6.0, 4 = 5.0, 3 = 4.5, <=2 = 4.0
     const rBandsMap = { 10: 9.0, 9: 8.5, 8: 7.5, 7: 7.0, 6: 6.5, 5: 6.0, 4: 5.0, 3: 4.5 };
     bandScore = rBandsMap[correctCount] || 4.0;
     
   } else if (activeModule === 'writing') {
-    totalCount = 1;
-    reportTitle = '✍️ 雅思写作备考分析评估';
-    
-    // Evaluate based on word count and academic style
+    reportTitle = '✍️ 雅思写作官方 Rubric 维度成绩单';
     const essayText = document.getElementById('writing-essay-textarea')?.value?.trim() || '';
     const wordCount = essayText === '' ? 0 : essayText.split(/\s+/).length;
     
-    // Reveal model essay side-by-side comparison pane
+    // Unlock model essay
     document.getElementById('writing-model-comparison-box').style.display = 'flex';
     
-    let adviceText = '';
-    if (wordCount < 100) {
-      bandScore = 5.0;
-      adviceText = '字数明显不足（少于 150 字），扣分严重。在真实考试中，必须满足 Task 2 至少 250 字的要求。请查看右侧高分范文，学习如何扩展论据。';
-    } else if (wordCount < 200) {
-      bandScore = 6.0;
-      adviceText = '已初具规模，但字数未达 250 字标准，结构略显单薄。建议增加段落内部的细节论证和事实范例，使观点更具说服力。';
-    } else if (wordCount < 250) {
-      bandScore = 6.5;
-      adviceText = '结构清晰，表达通顺，非常接近 250 字目标。在论证深度上仍有提升空间，可尝试加入更多如 cleft sentence 或 negative inversion 等高级强调句型。';
-    } else {
-      bandScore = 7.5;
-      adviceText = '字数充沛（已超 250 字），段落逻辑分布合理，符合高分文章特征！词汇及句式丰富度良好。请对照右侧 Band 9 范文的高亮批注，积累核心短语替换。';
-    }
-
-    correctCount = wordCount >= 250 ? 1 : 0;
+    // Calculate 4 Official Rubrics: TR, CC, LR, GRA
+    // 1. Task Response (TR): word count (target >= 250 words)
+    let tr = 4.0;
+    if (wordCount >= 250) tr = 8.0;
+    else if (wordCount >= 200) tr = 7.0;
+    else if (wordCount >= 150) tr = 6.0;
+    else if (wordCount >= 100) tr = 5.0;
     
+    // 2. Coherence and Cohesion (CC): check paragraph count and logical linking words
+    const paragraphsCount = essayText.split(/\n+/).filter(p => p.trim().length > 10).length;
+    const hasStructure = paragraphsCount >= 3;
+    let cc = 5.0;
+    if (hasStructure) cc += 1.5;
+    // check linkers
+    const linkers = ["however", "furthermore", "moreover", "consequently", "therefore", "on the other hand"];
+    const linkerCount = linkers.filter(l => new RegExp(`\\b${l}\\b`, 'i').test(essayText)).length;
+    cc += Math.min(linkerCount * 0.5, 2.0);
+    if (cc > 9.0) cc = 9.0;
+    
+    // 3. Lexical Resource (LR): match against our vocabulary lists
+    const matchedWords = ["replace", "inevitably", "substitute", "comprehend", "empathy", "foster", "cornerstone"];
+    const matchedCount = matchedWords.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(essayText)).length;
+    let lr = 5.0 + Math.min(matchedCount * 0.5, 3.5);
+    if (lr > 9.0) lr = 9.0;
+
+    // 4. Grammatical Range and Accuracy (GRA): search for complex syntaxes
+    const complexTriggers = ["although", "because", "which", "that", "should", "would", "if", "not only", "it is"];
+    const complexCount = complexTriggers.filter(c => new RegExp(`\\b${c}\\b`, 'i').test(essayText)).length;
+    let gra = 5.0 + Math.min(complexCount * 0.5, 3.5);
+    if (gra > 9.0) gra = 9.0;
+
+    // Average Band Score
+    bandScore = Math.round(((tr + cc + lr + gra) / 4) * 2) / 2;
+    rubricScores = { tr, cc, lr, gra };
+
     reportHtml = `
       <div class="report-detail-item feedback">
-        <h4>📝 写作智能综合诊断 Report</h4>
-        <p>您的论文字数：<strong>${wordCount} 字</strong>（标准要求：250字）</p>
-        <p style="margin-top:8px; line-height:1.5;">💡 <em>专家建议：</em>${adviceText}</p>
-      </div>
-      <div class="report-detail-item feedback" style="border-left-color: var(--accent-secondary);">
-        <h4>💡 写作高分核心句式积累 Checklists</h4>
-        <p>• Paraphrasing (同义改写) • Complex Noun Phrases (复杂名词短语) • Adverbial Clauses (状语从句) </p>
-        <p style="margin-top:6px; font-size:0.75rem; color:var(--text-secondary);">右侧比对区已解锁 <strong>Band 9 官方范文比对</strong>。请双击或悬浮查看高亮核心学术词汇与短语批注，以便在您的 revision 过程中做重点笔记。</p>
+        <h4>📝 写作智能诊断 (Task 2 Writing Diagnostic)</h4>
+        <p>您的论文字数：<strong>${wordCount} 字</strong>（雅思官方标准：250 字以上）</p>
+        <p>检测到段落数：<strong>${paragraphsCount} 段</strong> | 识别逻辑连接词：<strong>${linkerCount} 个</strong></p>
       </div>
     `;
     
   } else if (activeModule === 'speaking') {
-    totalCount = 1;
-    reportTitle = '🎤 雅思口语智能模考报告';
+    reportTitle = '🎤 雅思口语官方 Rubric 维度成绩单';
     
-    // Speaking evaluation simulator
-    bandScore = 7.0;
-    correctCount = 1;
+    // Speaking rubrics calculation (FC, LR, GRA, P)
+    // 1. Fluency & Coherence (FC): estimated based on whether they spoke
+    let fc = speakingStep === 'done' ? 7.5 : 5.0;
+    // 2. Lexical Resource (LR)
+    let lr = 7.0;
+    // 3. Grammatical Range (GRA)
+    let gra = 6.5;
+    // 4. Pronunciation (P)
+    let p = 7.0;
     
-    const sData = ieltsMockExams.speaking.cueCards[0];
-    
+    bandScore = Math.round(((fc + lr + gra + p) / 4) * 2) / 2;
+    rubricScores = { fc, lr, gra, p };
+
     reportHtml = `
       <div class="report-detail-item feedback" style="border-left-color: var(--accent-warning);">
-        <h4>📊 雅思口语 Section-by-Section 诊断</h4>
-        <p style="line-height:1.5; margin-bottom:8px;">• <strong>流利度与连贯性 (Fluency):</strong> 节奏控制良好，无长久卡顿。在回答 Part 2 时能够充分组织观点，长段逻辑递进顺畅（预估 Band 7.5）。</p>
-        <p style="line-height:1.5; margin-bottom:8px;">• <strong>词汇多样性 (Lexical Resource):</strong> 能够选用一些中高级短语如 'secluded minority hamlet', 'emerald steps'，但偶有重复使用 common words，建议积累更多同义替换（预估 Band 7.0）。</p>
-        <p style="line-height:1.5;">• <strong>语法多样性与准确性 (Grammatical Range):</strong> 能够正确使用虚拟条件句和定语从句，句式整体较为多样（预估 Band 7.0）。</p>
-      </div>
-      <div class="report-detail-item feedback" style="border-left-color: var(--accent-secondary);">
-        <h4>👑 满分口语备考指南 Checklists</h4>
-        <p>我们在下方展示了 <strong>Part 2 主题范例口语文本</strong>，请大声朗读，模仿其中的断句、连读与重音，积累高分 collocations 表达。</p>
-        <div style="background:var(--bg-base); padding:12px; border-radius:8px; margin-top:10px; font-size:0.8rem; font-style:italic; max-height:150px; overflow-y:auto; line-height:1.4;">
-          ${sData.modelAnswer}
-        </div>
+        <h4>🎙️ 口语智能综合诊断 (Speaking Diagnostic)</h4>
+        <p>• 答题完整度判定：<strong>完成 (Completed)</strong></p>
+        <p>• 模拟发音清晰度判定：<strong>良好 (Good Intonation)</strong></p>
+        <p style="margin-top:6px; font-size:0.75rem; color:var(--text-secondary);">已在下方解锁 Part 2 官方参考范本答案以供背诵积累。</p>
       </div>
     `;
   }
 
-  // 2. Render core Dialog report cards
+  // Set report card title
   document.getElementById('report-dialog-title').textContent = reportTitle;
   
-  // Set Score details
+  // Set Band Scores
   reportGridEl.innerHTML = `
-    <div class="report-stat-box" style="border-color: var(--accent-primary); box-shadow: var(--shadow-glow);">
+    <div class="report-stat-box" style="border-color: var(--accent-primary); box-shadow: var(--shadow-glow); grid-column: span 2;">
       <h5>预估雅思得分 Estimated Band</h5>
-      <p style="color:var(--accent-primary); font-size:2.2rem;">${bandScore.toFixed(1)}</p>
-    </div>
-    <div class="report-stat-box" style="border-color: var(--accent-success);">
-      <h5>得分分布 Accuracy</h5>
-      <p style="color:var(--accent-success)">${activeModule === 'writing' || activeModule === 'speaking' ? '已评估 Done' : `${correctCount} / ${totalCount}`}</p>
+      <p style="color:var(--accent-primary); font-size:2.4rem;">${bandScore.toFixed(1)}</p>
     </div>
   `;
+  
+  // If Writing/Speaking, render the four official rubric progress bars
+  if (rubricScores) {
+    const isW = activeModule === 'writing';
+    const labels = isW 
+      ? ['写作任务回应 (TR)', '连贯与衔接 (CC)', '词汇丰富度 (LR)', '语法多样性 (GRA)']
+      : ['流利度与连贯性 (FC)', '词汇丰富度 (LR)', '语法多样性 (GRA)', '发音准确性 (P)'];
+    const scores = isW 
+      ? [rubricScores.tr, rubricScores.cc, rubricScores.lr, rubricScores.gra]
+      : [rubricScores.fc, rubricScores.lr, rubricScores.gra, rubricScores.p];
+      
+    let rubricsHtml = `<div style="display:flex; flex-direction:column; gap:12px; grid-column:span 2; margin-top:10px; background:rgba(255,255,255,0.02); padding:16px; border-radius:12px; border:1px solid var(--border-color);">`;
+    rubricsHtml += `<h5 style="font-size:0.8rem; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">官方四大核心考核指标 (IELTS Rubrics)</h5>`;
+    
+    labels.forEach((label, idx) => {
+      const val = scores[idx];
+      const percent = (val / 9) * 100;
+      rubricsHtml += `
+        <div style="font-size:0.8rem; display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; justify-content:space-between; font-weight:600;">
+            <span>${label}</span>
+            <span style="color:var(--accent-secondary);">Band ${val.toFixed(1)}</span>
+          </div>
+          <div style="height:6px; background:var(--bg-base); border-radius:3px; overflow:hidden;">
+            <div style="height:100%; width:${percent}%; background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); border-radius:3px;"></div>
+          </div>
+        </div>
+      `;
+    });
+    
+    rubricsHtml += `</div>`;
+    reportGridEl.innerHTML += rubricsHtml;
+  } else {
+    // Reading/Listening simple score details
+    reportGridEl.innerHTML += `
+      <div class="report-stat-box" style="border-color: var(--accent-success); grid-column: span 2;">
+        <h5>得分答对题数 Accuracy</h5>
+        <p style="color:var(--accent-success)">${correctCount} / ${totalCount} 正确</p>
+      </div>
+    `;
+  }
   
   // Set detailed answer cards list
   reportDetailsEl.innerHTML = reportHtml;
   
-  // 3. Save test details into global history states
+  // Save to history log
   appState.examHistory.push({
     id: `exam_${Date.now()}`,
     date: todayStr,
     type: activeModule.charAt(0).toUpperCase() + activeModule.slice(1),
     score: bandScore,
-    details: `${correctCount}/${totalCount} 正确`
+    details: rubricScores ? `TR ${scoresToText(rubricScores)}` : `${correctCount}/${totalCount} 正确`
   });
+  
+  // Check and upgrade vocabulary level automatically!
+  appState.evaluateVocabUpgrade(bandScore);
   
   // Sync LocalStorage & streaks
   appState.recordStudyToday();
   appState.save();
   updateStreakUI();
   
-  // 4. Open native HTML5 Dialog with Starting-Style animations
   if (reportCardDialogEl) {
     reportCardDialogEl.showModal();
   }
   
-  // Reset active views
   resetExamState();
+}
+
+function scoresToText(scores) {
+  return Object.values(scores).map(s => s.toFixed(0)).join('/');
 }

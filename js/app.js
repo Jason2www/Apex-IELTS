@@ -13,6 +13,12 @@ export const appState = {
   targetBand: 7.5,
   examHistory: [], // Array of { id, date, type, score, details }
   
+  // Placement/Beginner Settings
+  placementComplete: false,
+  beginnerMode: false,
+  startingBand: 5.0,
+  currentVocabLevel: 'foundation', // 'foundation', 'advanced', 'highscore'
+
   // Save state to LocalStorage
   save() {
     localStorage.setItem('apex_ielts_state', JSON.stringify({
@@ -22,7 +28,11 @@ export const appState = {
       completedDays: this.completedDays,
       vocabularyStates: this.vocabularyStates,
       targetBand: this.targetBand,
-      examHistory: this.examHistory
+      examHistory: this.examHistory,
+      placementComplete: this.placementComplete,
+      beginnerMode: this.beginnerMode,
+      startingBand: this.startingBand,
+      currentVocabLevel: this.currentVocabLevel
     }));
   },
 
@@ -39,11 +49,17 @@ export const appState = {
         this.vocabularyStates = parsed.vocabularyStates || {};
         this.targetBand = parsed.targetBand || 7.5;
         this.examHistory = parsed.examHistory || [];
+        
+        // Placement / Beginner mode fields loading
+        this.placementComplete = parsed.placementComplete !== undefined ? parsed.placementComplete : false;
+        this.beginnerMode = parsed.beginnerMode !== undefined ? parsed.beginnerMode : false;
+        this.startingBand = parsed.startingBand || 5.0;
+        this.currentVocabLevel = parsed.currentVocabLevel || 'foundation';
       } catch (err) {
         console.error("Failed to load local storage state, using defaults:", err);
       }
     } else {
-      // Initialize vocabulary states with Leitner Box 1 (New) by default
+      // Default: Initialize vocabulary states with Box 1 (New)
       ieltsVocabulary.forEach(word => {
         this.vocabularyStates[word.id] = 1; 
       });
@@ -74,14 +90,34 @@ export const appState = {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
       if (diffDays === 1) {
-        // Consecutive day
         this.streak += 1;
       } else if (diffDays > 1) {
-        // Streak broken
         this.streak = 1;
       }
     }
     this.lastStudyDate = todayStr;
+  },
+
+  // Check and upgrade vocabulary deck level based on estimated score
+  evaluateVocabUpgrade(newScore) {
+    let nextLevel = this.currentVocabLevel;
+    
+    if (newScore <= 5.5) {
+      nextLevel = 'foundation';
+    } else if (newScore <= 7.0) {
+      nextLevel = 'advanced';
+    } else {
+      nextLevel = 'highscore';
+    }
+
+    if (nextLevel !== this.currentVocabLevel) {
+      this.currentVocabLevel = nextLevel;
+      this.save();
+      
+      // Notify user about level up
+      const lvlLabel = nextLevel === 'foundation' ? '【雅思筑基】' : nextLevel === 'advanced' ? '【雅思腾飞】' : '【雅思冲刺】';
+      alert(`🎉 恭喜！检测到您的雅思评估分数发生变化，系统已为您动态匹配并升级至 ${lvlLabel} 词库！`);
+    }
   }
 };
 
@@ -92,10 +128,11 @@ const modules = {
   dashboard: null,
   vocabulary: null,
   grammar: null,
-  practice: null
+  practice: null,
+  placement: null // Added Placement module
 };
 
-// Load modules dynamically to avoid circular dependencies and promote modularity
+// Load modules dynamically to promote modularity
 async function initModule(moduleName) {
   if (modules[moduleName]) return modules[moduleName];
   
@@ -111,6 +148,11 @@ async function initModule(moduleName) {
 
 // Router function to switch active view panes
 export async function switchView(targetView) {
+  // If placement test is not completed, lock them in the placement view
+  if (!appState.placementComplete && targetView !== 'placement') {
+    targetView = 'placement';
+  }
+
   const activePane = document.querySelector('.view-pane.active');
   const targetPane = document.getElementById(`${targetView}-view`);
   
@@ -157,7 +199,6 @@ function setupTheme() {
     appState.theme = theme;
     appState.save();
     
-    // Toggle SVG icons inside theme button
     if (theme === 'light') {
       sunIcon.style.display = 'none';
       moonIcon.style.display = 'block';
@@ -167,10 +208,8 @@ function setupTheme() {
     }
   };
 
-  // Initial application
   applyTheme(appState.theme);
 
-  // Toggle Listener
   toggleBtn.addEventListener('click', () => {
     const nextTheme = appState.theme === 'dark' ? 'light' : 'dark';
     applyTheme(nextTheme);
@@ -181,13 +220,10 @@ function setupTheme() {
 // Native dialog Light-Dismiss Fallbacks
 // ==========================================================================
 function setupDialogFallbacks() {
-  // Listen to clicks on all dialog nodes for light-dismiss (clicking outside the dialog content box)
   document.addEventListener('click', (event) => {
     if (event.target.tagName !== 'DIALOG') return;
-    
     const dialog = event.target;
     
-    // Fallback for browsers that do not natively support closedby="any"
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const rect = dialog.getBoundingClientRect();
       const clickInside = (
@@ -203,7 +239,6 @@ function setupDialogFallbacks() {
     }
   });
 
-  // Bind close buttons dynamically on all dialog elements
   document.querySelectorAll('dialog').forEach(dialog => {
     const closeBtn = dialog.querySelector('.dialog-close-btn');
     if (closeBtn) {
@@ -212,6 +247,35 @@ function setupDialogFallbacks() {
       });
     }
   });
+}
+
+// ==========================================================================
+// Mobile Hamburger & Drawer Sidebar controller
+// ==========================================================================
+function setupMobileDrawer() {
+  const sidebar = document.querySelector('.app-sidebar');
+  const burgerBtn = document.getElementById('mobile-menu-burger-btn');
+  
+  if (burgerBtn && sidebar) {
+    burgerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sidebar.classList.toggle('drawer-open');
+    });
+
+    // Close when clicking outside of drawer on mobile view
+    document.addEventListener('click', (e) => {
+      if (sidebar.classList.contains('drawer-open') && !sidebar.contains(e.target) && e.target !== burgerBtn) {
+        sidebar.classList.remove('drawer-open');
+      }
+    });
+
+    // Close menu when navigation item is clicked
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        sidebar.classList.remove('drawer-open');
+      });
+    });
+  }
 }
 
 // ==========================================================================
@@ -226,8 +290,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   // 3. Setup polyfills / fallbacks
   setupDialogFallbacks();
+
+  // 4. Setup mobile sidebar hamburger
+  setupMobileDrawer();
   
-  // 4. Bind Sidebar Navigation Items
+  // 5. Bind Sidebar Navigation Items
   document.querySelectorAll('.nav-item').forEach(item => {
     item.addEventListener('click', () => {
       const targetView = item.getAttribute('data-view');
@@ -235,14 +302,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // 5. Initialize streak interface on top header
+  // 6. Initialize streak interface on top header
   updateStreakUI();
   
-  // 6. Router boot: Load default home view (dashboard)
-  await switchView('dashboard');
+  // 7. Router boot: Load default home view
+  if (!appState.placementComplete) {
+    await switchView('placement');
+  } else {
+    await switchView('dashboard');
+  }
 });
 
-// Update top header study streak UI
 export function updateStreakUI() {
   const streakText = document.getElementById('streak-count-text');
   if (streakText) {

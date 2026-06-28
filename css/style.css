@@ -156,7 +156,7 @@ input, button, select, textarea {
   left: 0;
   top: 0;
   z-index: 100;
-  transition: width 0.3s, background-color 0.4s;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s;
 }
 
 .sidebar-logo {
@@ -737,7 +737,7 @@ input, button, select, textarea {
 }
 
 /* ==========================================================================
-   Vocabulary / Leitner Flashcard Module
+   Vocabulary / Leitner Flashcard Module & BaiCiZhan Matching Card Styles
    ========================================================================= */
 .vocab-workspace {
   display: grid;
@@ -800,267 +800,52 @@ input, button, select, textarea {
   width: 100%;
 }
 
-/* 3D Flipping Card Styling */
 .flashcard-wrapper {
-  perspective: 1000px;
   width: 100%;
   max-width: 580px;
-  height: 380px;
-  cursor: pointer;
+  min-height: 480px;
 }
 
-.flashcard {
-  position: relative;
+/* BaiCiZhan Choice Cards styling */
+.bcz-choice-card {
   width: 100%;
-  height: 100%;
-  text-align: center;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-  box-shadow: var(--shadow-card);
-  border-radius: 24px;
-}
-
-.flashcard-wrapper.is-flipped .flashcard {
-  transform: rotateY(180deg);
-}
-
-.card-face {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  border-radius: 24px;
-  border: 2px solid var(--border-color);
-  background: var(--bg-panel);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 40px;
-  gap: 20px;
-}
-
-/* Front Face */
-.card-face-front {
-  border-color: var(--border-neon);
-}
-
-.card-category-badge {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-}
-
-.card-band-badge {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  background: var(--accent-primary-glow);
-  color: var(--text-primary);
-  border: 1px solid var(--accent-primary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 12px;
-}
-
-.card-word {
-  font-family: var(--font-display);
-  font-size: 3rem;
-  font-weight: 800;
-  letter-spacing: -1px;
-  margin-top: 20px;
-}
-
-.card-phonetic {
-  font-size: 1.1rem;
-  color: var(--accent-secondary);
-  font-weight: 500;
-}
-
-.card-hint {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  position: absolute;
-  bottom: 24px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-/* Back Face */
-.card-face-back {
-  transform: rotateY(180deg);
-  border-color: var(--border-neon-secondary);
-  justify-content: space-between;
-  text-align: left;
-  align-items: stretch;
-}
-
-.card-back-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 15px;
-}
-
-.card-back-title h3 {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-
-.card-back-title span {
-  font-size: 0.85rem;
-  font-style: italic;
-  color: var(--text-secondary);
-  background: var(--bg-card);
-  padding: 2px 6px;
-  border-radius: 6px;
-  margin-left: 8px;
-}
-
-.tts-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.tts-btn:hover {
-  border-color: var(--accent-secondary);
-  background: var(--bg-card-hover);
-  transform: scale(1.05);
-}
-
-.tts-btn svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--text-primary);
-  fill: none;
-  stroke-width: 2;
-}
-
-.card-meanings {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 15px 0;
-}
-
-.meaning-block p {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--text-primary);
-}
-
-.meaning-block p strong {
-  color: var(--accent-secondary);
-}
-
-.example-block {
-  background: rgba(255, 255, 255, 0.03);
-  border-left: 3px solid var(--accent-secondary);
-  padding: 10px 14px;
-  border-radius: 0 8px 8px 0;
-}
-
-.example-block p {
-  font-size: 0.85rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.synonyms-block {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.synonyms-block h4 {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-right: 6px;
-}
-
-.synonym-tag {
-  font-size: 0.75rem;
-  color: var(--text-primary);
-  background: var(--bg-card);
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color);
-}
-
-/* Flashcard Action Buttons (Leitner boxes control) */
-.flashcard-actions {
-  display: flex;
-  gap: 15px;
-  width: 100%;
-  max-width: 580px;
-}
-
-.action-btn {
-  flex: 1;
-  padding: 14px;
   border-radius: 14px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  padding: 14px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.25s;
-  box-shadow: var(--shadow-card);
+  transition: all 0.2s ease;
 }
 
-.action-btn-wrong {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  color: var(--accent-danger);
-}
-
-.action-btn-wrong:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: var(--accent-danger);
+.bcz-choice-card:hover {
+  background: var(--bg-card-hover);
   transform: translateY(-2px);
 }
 
-.action-btn-review {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  color: var(--accent-warning);
+.bcz-svg-icon-wrapper svg {
+  width: 100%;
+  height: 100%;
 }
 
-.action-btn-review:hover {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: var(--accent-warning);
-  transform: translateY(-2px);
+/* Diagonal Split Slash animation classes */
+.slash-active {
+  animation: slashCut 0.35s ease-out forwards;
 }
 
-.action-btn-right {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  color: var(--accent-success);
-}
-
-.action-btn-right:hover {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: var(--accent-success);
-  transform: translateY(-2px);
+@keyframes slashCut {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+    transform: scale(1);
+    opacity: 1;
+  }
+  30% {
+    clip-path: polygon(0 0, 100% 30%, 100% 100%, 0% 70%);
+  }
+  100% {
+    clip-path: polygon(0 0, 48% 0, 48% 100%, 0% 100%);
+    transform: scale(0.95) skewY(8deg) translateY(-20px);
+    opacity: 0;
+  }
 }
 
 .vocab-analytics-card {
@@ -1695,14 +1480,6 @@ input, button, select, textarea {
   border-left: 4px solid var(--accent-warning);
 }
 
-.cue-card-text {
-  font-size: 1rem;
-  line-height: 1.6;
-  white-space: pre-line;
-  margin-top: 15px;
-  color: var(--text-secondary);
-}
-
 .speaking-controls {
   display: flex;
   flex-direction: column;
@@ -1867,11 +1644,10 @@ dialog::backdrop {
   stroke-width: 2.5;
 }
 
-/* Dialogue Entry Exit CSS Transitions (@starting-style) */
+/* Dialogue Entry Exit CSS Transitions */
 dialog[open] {
   opacity: 1;
   transform: scale(1);
-  
   @starting-style {
     opacity: 0;
     transform: scale(0.92);
@@ -1902,7 +1678,6 @@ dialog[open]::backdrop {
   background-color: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  
   @starting-style {
     background-color: rgba(0, 0, 0, 0);
     backdrop-filter: blur(0px);
@@ -1922,7 +1697,6 @@ dialog[open]::backdrop {
   }
 }
 
-/* Modal styling specifics */
 .report-card-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1979,4 +1753,139 @@ dialog[open]::backdrop {
 .report-detail-item h4 {
   font-weight: 700;
   margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   MOBILE MEDIA QUERIES (max-width: 768px)
+   ========================================================================== */
+.mobile-top-header {
+  display: none;
+}
+
+.reading-mobile-tabs-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Show mobile header */
+  .mobile-top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100vw;
+    height: 60px;
+    background: var(--bg-panel);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--border-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    padding: 0 20px;
+  }
+  
+  .mobile-burger-btn {
+    cursor: pointer;
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .mobile-logo-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  /* Slide-out Sidebar Drawer configuration */
+  .app-sidebar {
+    transform: translateX(-100%);
+    position: fixed;
+    top: 60px; /* starts directly under header */
+    height: calc(100vh - 60px);
+    width: 260px;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .app-sidebar.drawer-open {
+    transform: translateX(0);
+  }
+
+  /* Main Workspace mobile paddings offset */
+  .app-main {
+    margin-left: 0;
+    padding: 20px;
+    padding-top: 80px; /* leaves room for mobile top header */
+    gap: 20px;
+  }
+  
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Reading Mock Exam mobile tab selector styles */
+  .reading-mobile-tabs-bar {
+    display: flex;
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    margin-bottom: 15px;
+    overflow: hidden;
+  }
+  
+  .reading-tab-btn {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+  
+  .reading-tab-btn.active {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: #fff;
+  }
+  
+  .reading-passage-pane, .reading-questions-pane {
+    display: none !important;
+    height: calc(100vh - 250px) !important;
+    overflow-y: auto;
+    border-right: none !important;
+    padding-right: 0 !important;
+  }
+  
+  .reading-passage-pane.mobile-active, .reading-questions-pane.mobile-active {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  /* BaiCiZhan MC grid layout adaptation for smaller phone screens */
+  .bcz-choices-grid {
+    grid-template-columns: 1fr !important; /* Stack columns */
+  }
+  
+  .flashcard-wrapper {
+    min-height: auto;
+  }
+  
+  /* general forms and panels */
+  .report-card-grid {
+    grid-template-columns: 1fr;
+  }
 }

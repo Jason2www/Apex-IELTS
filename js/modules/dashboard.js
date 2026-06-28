@@ -8,6 +8,7 @@ let lCircleValEl, rCircleValEl, wCircleValEl, sCircleValEl;
 let lTextEl, rTextEl, wTextEl, sTextEl;
 let calendarTitleEl, calendarGridEl;
 let revisionListEl;
+let dashboardScaffoldingContainerEl;
 
 export function init() {
   // Cache DOM elements
@@ -28,6 +29,7 @@ export function init() {
   calendarTitleEl = document.getElementById('calendar-month-title');
   calendarGridEl = document.getElementById('calendar-days-grid');
   revisionListEl = document.getElementById('quick-revision-list');
+  dashboardScaffoldingContainerEl = document.getElementById('dashboard-scaffolding-container');
   
   // Setup editable Target Band
   const editTargetBtn = document.getElementById('edit-target-btn');
@@ -50,6 +52,7 @@ export function onActivate() {
   updateProgressStats();
   renderCalendar();
   renderRevisionAlerts();
+  renderBeginnerSupportUI();
 }
 
 // 1. Dynamic Greeting based on current time
@@ -85,15 +88,25 @@ function updateProgressStats() {
   targetBandTextEl.textContent = appState.targetBand.toFixed(1);
   
   // Calculate average scores from history (fallback to typical initial levels if empty)
-  let listeningScore = 6.0;
-  let readingScore = 5.5;
-  let writingScore = 6.0;
+  let listeningScore = 5.0;
+  let readingScore = 5.0;
+  let writingScore = 5.0;
   let speakingScore = 5.0;
   
   const listeningExams = appState.examHistory.filter(h => h.type === 'Listening');
   const readingExams = appState.examHistory.filter(h => h.type === 'Reading');
   const writingExams = appState.examHistory.filter(h => h.type === 'Writing');
   const speakingExams = appState.examHistory.filter(h => h.type === 'Speaking');
+  const diagnosticExams = appState.examHistory.filter(h => h.type === 'Diagnostic');
+  
+  // If there is diagnostic history, use it as initial baseline
+  if (diagnosticExams.length > 0) {
+    const dScore = diagnosticExams[0].score;
+    listeningScore = dScore;
+    readingScore = dScore;
+    writingScore = dScore;
+    speakingScore = dScore;
+  }
   
   if (listeningExams.length > 0) {
     listeningScore = listeningExams.reduce((acc, h) => acc + h.score, 0) / listeningExams.length;
@@ -114,14 +127,13 @@ function updateProgressStats() {
   wTextEl.textContent = writingScore.toFixed(1);
   sTextEl.textContent = speakingScore.toFixed(1);
   
-  // Update SVGs circular strokes: dasharray = 226 (2 * PI * R where R is 36)
+  // Update SVGs circular strokes: dasharray = 226
   const setCircleVal = (el, score) => {
     if (!el) return;
     const offset = 226 - (226 * score) / 9;
     el.style.strokeDashoffset = offset;
   };
   
-  // Animate strokes shortly after activation to give a premium slide-up transition
   setTimeout(() => {
     setCircleVal(lCircleValEl, listeningScore);
     setCircleVal(rCircleValEl, readingScore);
@@ -137,7 +149,6 @@ function handleTargetBandEdit() {
   if (raw) {
     const val = parseFloat(raw);
     if (!isNaN(val) && val >= 5.0 && val <= 9.0) {
-      // Round to nearest 0.5 according to standard IELTS increments
       const rounded = Math.round(val * 2) / 2;
       appState.targetBand = rounded;
       appState.save();
@@ -154,7 +165,7 @@ function renderCalendar() {
   
   const now = new Date();
   const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth(); // 0-indexed
+  const currentMonth = now.getMonth();
   
   const monthNames = [
     '一月 January', '二月 February', '三月 March', '四月 April', 
@@ -165,7 +176,6 @@ function renderCalendar() {
   calendarTitleEl.textContent = `${currentYear}年 ${monthNames[currentMonth]}`;
   calendarGridEl.innerHTML = '';
   
-  // Days of week header labels
   const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
   daysOfWeek.forEach(day => {
     const el = document.createElement('div');
@@ -174,17 +184,14 @@ function renderCalendar() {
     calendarGridEl.appendChild(el);
   });
   
-  // Calculate first day and count of days in month
   const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
   const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
   
-  // Pad preceding empty spaces
   for (let i = 0; i < firstDayIndex; i++) {
     const el = document.createElement('div');
     calendarGridEl.appendChild(el);
   }
   
-  // Render calendar day elements
   const todayStr = now.toISOString().split('T')[0];
   
   for (let day = 1; day <= totalDays; day++) {
@@ -192,10 +199,8 @@ function renderCalendar() {
     dayEl.className = 'calendar-day';
     dayEl.textContent = day;
     
-    // Construct Date format: YYYY-MM-DD
     const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     
-    // Check states
     if (dateStr === todayStr) {
       dayEl.classList.add('today');
     }
@@ -204,7 +209,6 @@ function renderCalendar() {
       dayEl.classList.add('completed');
     }
     
-    // Add Click listener to manually log a study task
     dayEl.addEventListener('click', () => {
       handleDayClick(dateStr, day);
     });
@@ -222,13 +226,10 @@ function handleDayClick(dateStr, dayNum) {
   }
   
   if (appState.completedDays.includes(dateStr)) {
-    // Session already logged. Offer to view history details or remove.
     const remove = confirm(`您已于该日期完成过学习记录。是否清除该日的打卡记录？`);
     if (remove) {
       appState.completedDays = appState.completedDays.filter(d => d !== dateStr);
-      // Re-evaluate streak
       if (appState.lastStudyDate === dateStr) {
-        // Simple recalculation: find previous completed day
         const sorted = [...appState.completedDays].sort((a,b) => new Date(b) - new Date(a));
         appState.lastStudyDate = sorted[0] || null;
         appState.streak = sorted.length > 0 ? 1 : 0;
@@ -238,16 +239,11 @@ function handleDayClick(dateStr, dayNum) {
       updateStreakUI();
     }
   } else {
-    // Log new session
     const activity = prompt(`记录您在 ${dateStr} 的打卡活动：`, "复习核心词汇及写作精练");
     if (activity !== null) {
       appState.completedDays.push(dateStr);
-      
-      // Compute streak logically
-      const todayStr = new Date().toISOString().split('T')[0];
       appState.updateStreak(dateStr);
       appState.save();
-      
       renderCalendar();
       updateStreakUI();
     }
@@ -260,17 +256,14 @@ function renderRevisionAlerts() {
   
   revisionListEl.innerHTML = '';
   
-  // Find words that are in Box 1 (New) or Box 2 (Review)
   const needsReview = ieltsVocabulary.filter(word => {
     const box = appState.vocabularyStates[word.id] || 1;
     return box === 1 || box === 2;
   });
   
-  // Slice top 3 words
   const displayWords = needsReview.slice(0, 3);
   
   if (displayWords.length === 0) {
-    // Mastered all!
     revisionListEl.innerHTML = `
       <div style="text-align: center; color: var(--accent-success); font-weight: 500; font-size: 0.9rem; padding: 15px 0;">
         🎉 恭喜！您已全部掌握了当前阶段的核心词汇！
@@ -286,6 +279,7 @@ function renderRevisionAlerts() {
     
     const item = document.createElement('div');
     item.className = 'widget-item';
+    item.style.cursor = 'pointer';
     item.innerHTML = `
       <div class="widget-word">
         <h4>${word.word}</h4>
@@ -294,11 +288,86 @@ function renderRevisionAlerts() {
       <span class="badge ${badgeClass}">${boxLabel}</span>
     `;
     
-    // Click item to go to vocabulary deck directly
     item.addEventListener('click', () => {
       switchView('vocabulary');
     });
     
     revisionListEl.appendChild(item);
   });
+}
+
+// 6. Render Onboarding controls & Beginner Guide Card
+function renderBeginnerSupportUI() {
+  if (!dashboardScaffoldingContainerEl) return;
+  
+  dashboardScaffoldingContainerEl.innerHTML = '';
+  
+  // Create dashboard widget showing onboarding settings
+  const controlCard = document.createElement('div');
+  controlCard.className = 'glass-card';
+  controlCard.style.padding = '20px';
+  controlCard.style.marginBottom = '20px';
+  controlCard.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h4 font-family="var(--font-display)" style="font-size:1rem; font-weight:700; margin-bottom:2px;">🎓 学习模式管理 Student Scaffolding</h4>
+        <p style="font-size:0.8rem; color:var(--text-secondary);">初始诊断分段: <strong>Band ${appState.startingBand.toFixed(1)}</strong> | 当前词库: <strong>${appState.currentVocabLevel === 'foundation' ? '筑基级 Foundation' : appState.currentVocabLevel === 'advanced' ? '腾飞级 Advanced' : '冲刺级 HighScore'}</strong></p>
+      </div>
+      <div style="display:flex; gap:15px; align-items:center;">
+        <label style="font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="dashboard-beginner-mode-cb" ${appState.beginnerMode ? 'checked' : ''} style="width:16px; height:16px;"> 开启初学者脚手架
+        </label>
+        <button class="btn-secondary" id="dashboard-retest-btn" style="padding:6px 12px; font-size:0.75rem; border-radius:8px;">重新评测 Retest</button>
+      </div>
+    </div>
+  `;
+
+  // Bind checkbox and retest buttons
+  const cb = controlCard.querySelector('#dashboard-beginner-mode-cb');
+  cb.addEventListener('change', () => {
+    appState.beginnerMode = cb.checked;
+    appState.save();
+    renderBeginnerSupportUI(); // Rerender to show/hide guide
+  });
+
+  const retestBtn = controlCard.querySelector('#dashboard-retest-btn');
+  retestBtn.addEventListener('click', () => {
+    const ok = confirm("确定要清除当前学习记录并重新进行前置自测评测吗？");
+    if (ok) {
+      appState.placementComplete = false;
+      appState.save();
+      // Reload page to reset router routing
+      window.location.reload();
+    }
+  });
+
+  dashboardScaffoldingContainerEl.appendChild(controlCard);
+
+  // If beginner mode is active, inject a beautiful "Beginner Guide Card"
+  if (appState.beginnerMode) {
+    const guideCard = document.createElement('div');
+    guideCard.className = 'glass-panel';
+    guideCard.style.padding = '24px';
+    guideCard.style.background = 'linear-gradient(135deg, rgba(124, 58, 237, 0.04) 0%, rgba(6, 182, 212, 0.02) 100%)';
+    guideCard.style.border = '1px solid var(--border-neon)';
+    guideCard.innerHTML = `
+      <h3 font-family="var(--font-display)" style="font-size:1.15rem; font-weight:700; margin-bottom:12px; color:var(--accent-secondary); display:flex; align-items:center; gap:8px;">
+        <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:var(--accent-secondary);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        雅思初学新手起跑线核心攻略 (Beginner Quick-Start Guide)
+      </h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:0.85rem; line-height:1.5; color:var(--text-secondary);">
+        <div>
+          <h4 style="font-weight:700; color:var(--text-primary); margin-bottom:6px;">📈 雅思学术听力与阅读技巧 (L & R Skimming)</h4>
+          <p>• <strong>听力：</strong>注意大小写及拼写。在音频播放前，花10秒钟审题，预测填空处所填词汇的词性（如名词/数字/日期）。</p>
+          <p>• <strong>阅读：</strong>不要逐字精读。先阅读小标题 (Matching Headings) 或问题，通过定位词 (Keywords) 快速在段落首尾句中进行扫读 (Scanning)。</p>
+        </div>
+        <div>
+          <h4 style="font-weight:700; color:var(--text-primary); margin-bottom:6px;">✍️ 雅思学术写作与口语要领 (W & S Outlines)</h4>
+          <p>• <strong>写作：</strong>Task 2 字数必须超过 250 字。首段进行题目改写并陈述 thesis，中间段采取『观点-论证-范例』经典三步法展开。</p>
+          <p>• <strong>口语：</strong>Part 2 独白必须说满 2 分钟。好好利用 60 秒备考时间草拟逻辑线索，答题时多运用连接过渡词提升连贯性分值。</p>
+        </div>
+      </div>
+    `;
+    dashboardScaffoldingContainerEl.appendChild(guideCard);
+  }
 }
