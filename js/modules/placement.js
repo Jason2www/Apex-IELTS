@@ -196,6 +196,13 @@ function speakText(text) {
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = 'en-GB';
+  utter.rate = 0.9;
+  
+  const voices = window.speechSynthesis.getVoices();
+  const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.includes('GB')) ||
+                  voices.find(v => v.lang.startsWith('en'));
+  if (gbVoice) utter.voice = gbVoice;
+  
   window.speechSynthesis.speak(utter);
 }
 

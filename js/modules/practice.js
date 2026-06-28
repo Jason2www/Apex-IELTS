@@ -67,6 +67,10 @@ function resetExamState() {
   audioPlaying = false;
   audioProgress = 0;
   
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  
   if (practiceHubEl) practiceHubEl.style.display = 'grid';
   if (examWorkspaceEl) examWorkspaceEl.style.display = 'none';
   if (beginnerHelpWidgetEl) beginnerHelpWidgetEl.style.display = 'none';
@@ -263,6 +267,48 @@ function setupListeningView() {
   }
 }
 
+function speakText(text, rate = 0.95) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-GB';
+  utterance.rate = rate;
+  
+  const voices = window.speechSynthesis.getVoices();
+  const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.includes('GB'));
+  if (gbVoice) utterance.voice = gbVoice;
+  
+  window.speechSynthesis.speak(utterance);
+}
+
+function speakLongText(text, rate = 0.92) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  
+  // Split script into sentences/paragraphs
+  const pieces = text.split(/([.!?\n]+)/).reduce((acc, p, i) => {
+    if (i % 2 === 0) {
+      acc.push(p);
+    } else {
+      if (acc.length > 0) acc[acc.length - 1] += p;
+    }
+    return acc;
+  }, []).map(s => s.trim()).filter(s => s.length > 0);
+  
+  const voices = window.speechSynthesis.getVoices();
+  const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.includes('GB')) ||
+                  voices.find(v => v.lang.startsWith('en')) ||
+                  voices[0];
+                  
+  pieces.forEach(piece => {
+    const utterance = new SpeechSynthesisUtterance(piece);
+    if (gbVoice) utterance.voice = gbVoice;
+    utterance.lang = 'en-GB';
+    utterance.rate = rate;
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
 function toggleSimulatedAudio(btnEl, fillEl, timeEl, scriptText) {
   if (audioPlaying) {
     audioPlaying = false;
@@ -296,10 +342,8 @@ function toggleSimulatedAudio(btnEl, fillEl, timeEl, scriptText) {
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       } else {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("Section 2. You will hear an academic lecture detailing renewable energy grids.");
-        utter.lang = 'en-GB';
-        window.speechSynthesis.speak(utter);
+        const fullLecture = "Section 2. You will hear an academic lecture detailing renewable energy grids. First, you have some time to look at questions 1 to 8. " + scriptText;
+        speakLongText(fullLecture, 0.92);
       }
     }
   }
@@ -549,9 +593,7 @@ function handleSpeakingFlow(btnEl, statusTextEl, ringEl, modelAnswerText) {
     statusTextEl.textContent = `📝 正在备考 Planning... 剩余时间 ${speakingTimeLeft}s`;
     statusTextEl.style.color = 'var(--accent-warning)';
     
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance("Begin your one-minute preparation now."));
-    }
+    speakText("Begin your one-minute preparation now.", 0.95);
     
     speakingTimer = setInterval(() => {
       speakingTimeLeft--;
@@ -583,9 +625,7 @@ function launchSpeakingCountdown(btnEl, statusTextEl, ringEl, modelAnswerText) {
   ringEl.style.borderColor = 'var(--accent-danger)';
   btnEl.style.backgroundColor = 'var(--accent-danger)';
   
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance("Please start speaking now."));
-  }
+  speakText("Please start speaking now.", 0.95);
 
   drawOscillatingSineWave();
   
