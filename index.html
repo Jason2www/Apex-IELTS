@@ -56,6 +56,12 @@
         </div>
       </nav>
       
+      <!-- Cloud Sync Widget -->
+      <div class="sidebar-sync-box" id="sidebar-sync-trigger" style="margin-bottom: 15px; border-top: 1px solid var(--border-color); padding-top: 15px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-secondary); transition: color 0.2s;">
+        <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: none; stroke: var(--accent-secondary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.73-.73"/></svg>
+        <span id="sidebar-sync-status-text">同步加载中...</span>
+      </div>
+
       <div class="sidebar-profile">
         <div class="profile-avatar">U</div>
         <div class="profile-info">
@@ -539,7 +545,43 @@
   </dialog>
 
   <!-- ==========================================================================
-       4. MODERN TOP-LAYER POLYFILLS & APP LOADER
+       4. CLOUD SYNC DIALOG
+       ========================================================================== -->
+  <dialog id="cloud-sync-dialog" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="dialog-content" style="max-width: 480px;">
+      <div class="dialog-header">
+        <h3 id="sync-dialog-title">☁️ 跨设备数据云端同步</h3>
+        <button class="dialog-close-btn" commandfor="cloud-sync-dialog" command="close" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      
+      <div style="font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); display:flex; flex-direction:column; gap:14px;">
+        <p>此功能允许您在不同设备（如手机、电脑、平板）上同步备考打卡、词汇掌握状态及估分记录。<strong>仅您个人可见且独占</strong>。</p>
+        
+        <div style="background: var(--bg-base); padding:16px; border-radius:12px; border:1px solid var(--border-color); text-align:center;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">您的唯一设备同步码 (Sync Code)</div>
+          <div id="sync-code-display" style="font-family: monospace; font-size: 1.8rem; font-weight: 700; color: var(--accent-secondary); letter-spacing: 2px;">
+            ------
+          </div>
+          <button class="btn-secondary" id="sync-copy-code-btn" style="margin: 8px auto 0 auto; padding: 4px 12px; font-size: 0.75rem; border-radius: 6px;">📋 复制同步码 Copy</button>
+        </div>
+        
+        <div style="border-top: 1px solid var(--border-color); padding-top: 15px; display:flex; flex-direction:column; gap:10px;">
+          <h4 style="font-weight: 700; color: var(--text-primary);">🔗 连接到其他设备的同步码</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted)">如果您在其他设备上已经有学习进度，请输入该设备生成的同步码进行连接（此操作会覆盖当前设备的本地进度）：</p>
+          
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="sync-input-code" placeholder="输入8位同步码" style="flex-grow:1; background:var(--bg-base); border:1px solid var(--border-color); border-radius:10px; padding:0 12px; color:var(--text-primary); font-family:monospace; font-weight:700;" maxLength="12">
+            <button class="btn-primary" id="sync-connect-submit-btn" style="padding: 10px 16px; font-size:0.8rem; border-radius:10px;">连接 Connect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==========================================================================
+       5. MODERN TOP-LAYER POLYFILLS & APP LOADER
        ========================================================================== -->
   <script type="module">
     if (!('commandForElement' in HTMLButtonElement.prototype)) {

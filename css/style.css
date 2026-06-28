@@ -228,6 +228,17 @@ input, button, select, textarea {
   stroke: var(--accent-primary);
 }
 
+.sidebar-sync-box:hover {
+  color: var(--text-primary) !important;
+}
+.sidebar-sync-box:hover svg {
+  stroke: var(--accent-secondary-glow) !important;
+  transform: rotate(30deg);
+}
+.sidebar-sync-box svg {
+  transition: transform 0.3s ease;
+}
+
 .sidebar-profile {
   display: flex;
   align-items: center;
